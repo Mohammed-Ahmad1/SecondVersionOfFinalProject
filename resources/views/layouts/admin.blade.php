@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@yield('title', 'Book Store Admin')</title>
+    
+    <!-- External CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Your Custom CSS -->
+    <link href="{{ asset('assets/css/admin.css') }}" rel="stylesheet">
+    
+    @stack('styles')
+</head>
+<body>
+    @include('partials.sidebar')
+    
+    <div class="main-content">
+        @include('partials.topbar')
+        
+        <div class="content-section">
+            @yield('content')
+        </div>
+    </div>
+
+    <!-- Include all modals (CORRECTED PATHS) -->
+    @include('partials.modals.add-user-modal')
+    @include('partials.modals.add-book-modal')
+    @include('partials.modals.add-category-modal')
+    @include('partials.modals.add-author-modal')
+    @include('partials.modals.order-detail-modal')
+    @include('partials.modals.adjust-stock-modal')
+    @include('partials.modals.add-coupon-modal')
+
+    <!-- External JS Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Your Custom JS (ONLY HERE - NOT IN INDIVIDUAL VIEWS) -->
+    <script src="{{ asset('assets/js/admin.js') }}"></script>
+    
+    @stack('scripts')
+</body>
+</html>
