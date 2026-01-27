@@ -33,5 +33,12 @@
         <a href="{{ route('admin.settings.index') }}" class="menu-item {{ request()->routeIs('admin.settings') ? 'active' : '' }}" data-page="settings">
             <i class="fas fa-cog"></i> System Settings
         </a>
+
+        <form method="POST" action="{{ route('logout') }}" style="margin: 0; padding: 0;">
+            @csrf
+            <button type="submit" class="menu-item" style="width: 100%; text-align: left; border: none; background: transparent; color: white; font: inherit; padding: 0.75rem 1rem; cursor: pointer; display: flex; align-items: center; gap: 0.75rem;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </form>
     </div>
 </div>

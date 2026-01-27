@@ -1,4 +1,3 @@
-<!-- resources/views/admin/orders.blade.php -->
 @extends('layouts.admin')
 @section('title', 'Order Management')
 @section('page-title', 'Order Management')
@@ -8,24 +7,36 @@
     <div class="table-header">
         <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i> Order Management</h5>
     </div>
-    <div class="row mb-3">
+    
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <!-- Filters -->
+    <form method="GET" action="{{ route('admin.orders.index') }}" class="row mb-3">
         <div class="col-md-3">
-            <select class="form-select">
+            <select class="form-select" name="status">
                 <option value="">All Status</option>
-                <option>Pending</option>
-                <option>Paid</option>
-                <option>Shipped</option>
-                <option>Delivered</option>
-                <option>Canceled</option>
+                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
             </select>
         </div>
         <div class="col-md-3">
-            <input type="date" class="form-control" placeholder="From Date">
+            <input type="date" class="form-control" name="from_date" value="{{ request('from_date') }}" placeholder="From Date">
         </div>
         <div class="col-md-3">
-            <input type="date" class="form-control" placeholder="To Date">
+            <input type="date" class="form-control" name="to_date" value="{{ request('to_date') }}" placeholder="To Date">
         </div>
-    </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
     <div class="table-responsive">
         <table class="table table-hover">
             <thead class="table-light">
@@ -34,44 +45,68 @@
                     <th>Customer</th>
                     <th>Items</th>
                     <th>Total</th>
-                    <th>Discount</th>
                     <th>Status</th>
-                    <th>Payment</th>
                     <th>Date</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
+                @forelse($orders as $order)
                 <tr>
-                    <td>#ORD-1001</td>
-                    <td>John Doe</td>
-                    <td>3</td>
-                    <td>$45.97</td>
-                    <td>$5.00</td>
-                    <td><span class="badge bg-success">Delivered</span></td>
-                    <td><span class="badge bg-success">Paid</span></td>
-                    <td>2024-01-12</td>
+                    <td>{{ $order->order_id }}</td>
+                    <td>{{ $order->user->name ?? 'N/A' }}</td>
+                    <td>{{ $order->orderItems->count() }}</td>
+                    <td>${{ number_format($order->total_amount, 2) }}</td>
+                    <td><span class="badge {{ $order->status_badge_class }}">{{ $order->status_label }}</span></td>
+                    <td>{{ $order->created_at->format('Y-m-d') }}</td>
                     <td>
-                        <button class="btn btn-sm btn-info action-btn" data-bs-toggle="modal" data-bs-target="#orderDetailModal"><i class="fas fa-eye"></i></button>
-                        <button class="btn btn-sm btn-primary action-btn"><i class="fas fa-print"></i></button>
+                        <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-info action-btn">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        @if($order->order_status == 'pending')
+                            <form action="{{ route('admin.orders.update-status', $order) }}" method="POST" style="display: inline;">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="order_status" value="delivered">
+                                <button type="submit" class="btn btn-sm btn-success action-btn" 
+                                        onclick="return confirm('Mark this order as delivered?')">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                        @endif
+                        <button class="btn btn-sm btn-primary action-btn" onclick="window.print()">
+                            <i class="fas fa-print"></i>
+                        </button>
                     </td>
                 </tr>
+                @empty
                 <tr>
-                    <td>#ORD-1002</td>
-                    <td>Jane Smith</td>
-                    <td>2</td>
-                    <td>$29.98</td>
-                    <td>$0.00</td>
-                    <td><span class="badge bg-warning">Pending</span></td>
-                    <td><span class="badge bg-info">Processing</span></td>
-                    <td>2024-01-13</td>
-                    <td>
-                        <button class="btn btn-sm btn-info action-btn" data-bs-toggle="modal" data-bs-target="#orderDetailModal"><i class="fas fa-eye"></i></button>
-                        <button class="btn btn-sm btn-success action-btn"><i class="fas fa-check"></i></button>
-                    </td>
+                    <td colspan="7" class="text-center">No orders found</td>
                 </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-3">
+        {{ $orders->links() }}
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Auto-dismiss success alert after 3 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const successAlert = document.getElementById('success-alert');
+    if (successAlert) {
+        setTimeout(() => {
+            successAlert.classList.remove('show');
+            successAlert.classList.add('fade');
+            setTimeout(() => successAlert.remove(), 150);
+        }, 3000);
+    }
+});
+</script>
+@endpush

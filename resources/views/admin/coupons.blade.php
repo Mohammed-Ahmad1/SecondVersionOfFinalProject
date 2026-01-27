@@ -1,4 +1,3 @@
-<!-- resources/views/admin/coupons.blade.php -->
 @extends('layouts.admin')
 @section('title', 'Coupons & Discounts')
 @section('page-title', 'Coupons & Discounts')
@@ -7,10 +6,40 @@
 <div class="table-container">
     <div class="table-header">
         <h5 class="mb-0"><i class="fas fa-tags me-2"></i> Coupons & Discounts</h5>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCouponModal">
+        <a href="{{ route('admin.coupons.create') }}" class="btn btn-primary">
             <i class="fas fa-plus me-2"></i> Add Coupon
-        </button>
+        </a>
     </div>
+    
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <!-- Filters -->
+    <form method="GET" action="{{ route('admin.coupons.index') }}" class="row mb-3">
+        <div class="col-md-3">
+            <select class="form-select" name="status">
+                <option value="">All Status</option>
+                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" name="expiration">
+                <option value="">All Expiration</option>
+                <option value="active" {{ request('expiration') == 'active' ? 'selected' : '' }}>Active</option>
+                <option value="expired" {{ request('expiration') == 'expired' ? 'selected' : '' }}>Expired</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ route('admin.coupons.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
     <div class="table-responsive">
         <table class="table table-hover">
             <thead class="table-light">
@@ -27,36 +56,57 @@
                 </tr>
             </thead>
             <tbody>
+                @forelse($coupons as $coupon)
                 <tr>
-                    <td><code>SAVE20</code></td>
-                    <td>Percentage</td>
-                    <td>20%</td>
-                    <td>$50</td>
-                    <td>1000</td>
-                    <td>234</td>
-                    <td>2024-02-28</td>
-                    <td><span class="status-badge badge-active">Active</span></td>
+                    <td><code>{{ $coupon->code }}</code></td>
+                    <td>{{ ucfirst($coupon->discount_type) }}</td>
+                    <td>{{ $coupon->discount_type === 'percentage' ? $coupon->discount_value . '%' : '$' . number_format($coupon->discount_value, 2) }}</td>
+                    <td>{{ $coupon->min_order_amount ? '$' . number_format($coupon->min_order_amount, 2) : 'N/A' }}</td>
+                    <td>{{ $coupon->usage_limit ?? 'Unlimited' }}</td>
+                    <td>{{ $coupon->used_count }}</td>
+                    <td>{{ $coupon->expires_at ? $coupon->expires_at->format('Y-m-d') : 'Never' }}</td>
+                    <td><span class="badge {{ $coupon->status_badge_class }}">{{ $coupon->status_label }}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-warning action-btn"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger action-btn"><i class="fas fa-ban"></i></button>
+                        <a href="{{ route('admin.coupons.edit', $coupon) }}" class="btn btn-sm btn-warning action-btn">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" style="display: inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger action-btn" onclick="return confirm('Are you sure you want to delete this coupon?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
                     </td>
                 </tr>
+                @empty
                 <tr>
-                    <td><code>FREESHIP</code></td>
-                    <td>Fixed</td>
-                    <td>$10</td>
-                    <td>$30</td>
-                    <td>500</td>
-                    <td>456</td>
-                    <td>2024-01-31</td>
-                    <td><span class="status-badge badge-active">Active</span></td>
-                    <td>
-                        <button class="btn btn-sm btn-warning action-btn"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger action-btn"><i class="fas fa-ban"></i></button>
-                    </td>
+                    <td colspan="9" class="text-center">No coupons found</td>
                 </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-3">
+        {{ $coupons->links() }}
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Auto-dismiss success alert after 3 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const successAlert = document.getElementById('success-alert');
+    if (successAlert) {
+        setTimeout(() => {
+            successAlert.classList.remove('show');
+            successAlert.classList.add('fade');
+            setTimeout(() => successAlert.remove(), 150);
+        }, 3000);
+    }
+});
+</script>
+@endpush

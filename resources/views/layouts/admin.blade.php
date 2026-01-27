@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@yield('title', 'Book Store Admin')</title>
@@ -15,6 +17,7 @@
     
     @stack('styles')
 </head>
+
 <body>
     @include('partials.sidebar')
     
@@ -27,7 +30,7 @@
     </div>
 
     <!-- Include all modals (CORRECTED PATHS) -->
-    @include('partials.modals.add-user-modal')
+    {{-- @include('partials.modals.add-user-modal') --}}
     @include('partials.modals.add-book-modal')
     @include('partials.modals.add-category-modal')
     @include('partials.modals.add-author-modal')
@@ -38,10 +41,11 @@
     <!-- External JS Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
-    <!-- Your Custom JS (ONLY HERE - NOT IN INDIVIDUAL VIEWS) -->
-    <script src="{{ asset('assets/js/admin.js') }}"></script>
     
     @stack('scripts')
+
+    <!-- SweetAlert2 -->
 </body>
 </html>
