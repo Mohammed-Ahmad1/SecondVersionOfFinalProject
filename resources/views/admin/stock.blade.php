@@ -12,29 +12,23 @@
         </h5>
     </div>
 
-    {{-- Success Message --}}
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    {{-- Filters --}}
-    <form method="GET" action="{{ route('admin.stock.index') }}" class="row mb-4">
-        <div class="col-md-3">
-            <select class="form-select" name="stock_level">
-                <option value="">All Stock Levels</option>
-                <option value="in_stock" {{ request('stock_level') == 'in_stock' ? 'selected' : '' }}>In Stock (&gt;50)</option>
-                <option value="low_stock" {{ request('stock_level') == 'low_stock' ? 'selected' : '' }}>Low Stock (1–50)</option>
-                <option value="out_of_stock" {{ request('stock_level') == 'out_of_stock' ? 'selected' : '' }}>Out of Stock (0)</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button class="btn btn-primary">Filter</button>
-            <a href="{{ route('admin.stock.index') }}" class="btn btn-secondary">Reset</a>
-        </div>
-    </form>
+    <div style="padding: 0 2rem;">
+        {{-- Filters --}}
+        <form method="GET" action="{{ route('admin.stock.index') }}" class="row mb-4 g-3">
+            <div class="col-md-4">
+                <select class="form-select" name="stock_level">
+                    <option value="">All Stock Levels</option>
+                    <option value="in_stock" {{ request('stock_level') == 'in_stock' ? 'selected' : '' }}>In Stock (&gt;50)</option>
+                    <option value="low_stock" {{ request('stock_level') == 'low_stock' ? 'selected' : '' }}>Low Stock (1–50)</option>
+                    <option value="out_of_stock" {{ request('stock_level') == 'out_of_stock' ? 'selected' : '' }}>Out of Stock (0)</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary">Filter</button>
+                <a href="{{ route('admin.stock.index') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
 
     {{-- Table --}}
     <div class="table-responsive">
@@ -80,58 +74,7 @@
                     </td>
                 </tr>
 
-                {{-- Adjust Stock Modal --}}
-                <div class="modal fade" id="adjustStockModal{{ $book->id }}" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
 
-                            <form method="POST" action="{{ route('admin.stock.adjust', $book) }}">
-                                @csrf
-
-                                <div class="modal-header">
-                                    <h5 class="modal-title">
-                                        Adjust Stock – {{ $book->title }}
-                                    </h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                </div>
-
-                                <div class="modal-body">
-                                    <p>
-                                        Current Stock:
-                                        <strong>{{ $book->stock_quantity }}</strong>
-                                    </p>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Quantity Change</label>
-                                        <input type="number"
-                                               name="quantity_change"
-                                               class="form-control"
-                                               placeholder="+10 or -5"
-                                               required>
-                                        <small class="text-muted">
-                                            Positive to add, negative to remove
-                                        </small>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label">Reason (optional)</label>
-                                        <input type="text"
-                                               name="reason"
-                                               class="form-control"
-                                               placeholder="Inventory count, damaged items…">
-                                    </div>
-                                </div>
-
-                                <div class="modal-footer">
-                                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                    <button class="btn btn-primary">Save</button>
-                                </div>
-
-                            </form>
-
-                        </div>
-                    </div>
-                </div>
 
             @empty
                 <tr>
@@ -165,6 +108,62 @@
     </div>
 
 </div>
+
+{{-- Modals Loop --}}
+@foreach($books as $book)
+    <div class="modal fade" id="adjustStockModal{{ $book->id }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <form method="POST" action="{{ route('admin.stock.adjust', $book) }}">
+                    @csrf
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Adjust Stock – {{ $book->title }}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            Current Stock:
+                            <strong>{{ $book->stock_quantity }}</strong>
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">Quantity Change</label>
+                            <input type="number"
+                                   name="quantity_change"
+                                   class="form-control"
+                                   placeholder="+10 or -5"
+                                   required>
+                            <small class="text-muted">
+                                Positive to add, negative to remove
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Reason (optional)</label>
+                            <input type="text"
+                                   name="reason"
+                                   class="form-control"
+                                   placeholder="Inventory count, damaged items…">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary">Save</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+@endforeach
+
 @endsection
 
 @push('scripts')

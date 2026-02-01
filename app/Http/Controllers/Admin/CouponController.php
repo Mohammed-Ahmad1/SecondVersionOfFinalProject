@@ -14,26 +14,26 @@ class CouponController extends Controller
         $query = Coupon::orderBy('created_at', 'desc');
         
         // Filter by status
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('is_active', $request->status === 'active');
-        }
+        $query->when($request->filled('status'), function($q) use ($request) {
+            $q->where('is_active', '=', $request->status === 'active' ? 1 : 0);
+        });
         
         // Filter by expiration
-        if ($request->has('expiration') && $request->expiration !== '') {
+        $query->when($request->filled('expiration'), function($q) use ($request) {
             switch ($request->expiration) {
                 case 'expired':
-                    $query->whereNotNull('expires_at')->where('expires_at', '<', now());
+                    $q->whereNotNull('expires_at')->where('expires_at', '<', now());
                     break;
                 case 'active':
-                    $query->where(function ($q) {
-                        $q->whereNull('expires_at')
-                          ->orWhere('expires_at', '>=', now());
+                    $q->where(function ($sub) {
+                        $sub->whereNull('expires_at')
+                            ->orWhere('expires_at', '>=', now());
                     });
                     break;
             }
-        }
+        });
         
-        $coupons = $query->paginate(10);
+        $coupons = $query->simplePaginate(5);
         
         return view('admin.coupons', compact('coupons'));
     }

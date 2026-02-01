@@ -1,6 +1,9 @@
 @extends('layouts.user')
 
 @section('content')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/pagination-style.css') }}">
+@endpush
 <body>
     <!-- Cursor follower -->
     <div class="cursor-follower"></div>
@@ -40,7 +43,7 @@
 
     <!-- Breadcumb Section Start -->
     <div class="breadcrumb-wrapper bg-cover section-padding"
-        style="background-image: url({{ asset('user/assets/img/hero/breadcrumb-bg.jpg') }});">
+        style="background-image: url({{ asset('assets/user/images/hero/breadcrumb-bg.jpg') }});">
         
         <div class="container">
             <div class="page-heading">
@@ -56,45 +59,36 @@
         </div>
     </div>
 
-    <!-- Team Section Start -->
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/author-list.css') }}">
+@endpush
+
+    <!-- Author List Section Start -->
     <section class="team-section fix section-padding">
         <div class="container">
             <div class="section-title text-center">
-                <h2 class="mb-3 wow fadeInUp" data-wow-delay=".3s">Featured Author</h2>
+                <h2 class="mb-5 wow fadeInUp" data-wow-delay=".3s">Our Authors</h2>
             </div>
-            <div class="array-button">
-                <button class="array-prev"><i class="fal fa-arrow-left"></i></button>
-                <button class="array-next"><i class="fal fa-arrow-right"></i></button>
+            
+            <div class="row g-4 justify-content-center">
+                @forelse($authors as $author)
+                    <div class="col-xl-3 col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".3s">
+                        <a href="{{ route('user.team-details', $author) }}" class="featured-author-item text-center">
+                            <div class="author-img-circle">
+                                <img src="{{ filter_var($author->image, FILTER_VALIDATE_URL) ? $author->image : ($author->image ? asset('storage/' . $author->image) : 'https://ui-avatars.com/api/?name=' . urlencode($author->name) . '&background=ff7b6b&color=fff&size=512') }}" alt="{{ $author->name }}">
+                            </div>
+                            <h6 class="author-name-only">{{ $author->name }}</h6>
+                        </a>
+                    </div>
+                @empty
+                    <div class="col-12 text-center p-4">
+                        <p>No authors available.</p>
+                    </div>
+                @endforelse
             </div>
-            <div class="swiper team-slider">
-                <div class="swiper-wrapper">
-                    @forelse($authors as $author)
-                        <div class="swiper-slide">
-                            <div class="team-box-items">
-                                <div class="team-image">
-                                    <div class="thumb">
-                                        <img src="{{ asset('user/assets/img/team/placeholder.jpg') }}" alt="{{ $author->name }}">
-                                    </div>
-                                    <div class="shape-img">
-                                        <img src="{{ asset('user/assets/img/team/shape-img.png') }}" alt="img">
-                                    </div>
-                                </div>
-                                <div class="team-content text-center">
-                                    <h6>
-                                        <a href="{{ route('user.team-details', $author) }}">{{ $author->name }}</a>
-                                    </h6>
-                                    <p>{{ $author->books_count }} Published Books</p>
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="swiper-slide">
-                            <div class="text-center p-4">
-                                <p>No authors available.</p>
-                            </div>
-                        </div>
-                    @endforelse
-                </div>
+
+            <div class="pagination-area d-flex justify-content-center mt-5 author-pagination">
+                {{ $authors->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </section>

@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-// ADD ALL MISSING MODEL IMPORTS ⬇️
 use App\Models\Author;
 use App\Models\Category;
 use App\Models\OrderItem;
@@ -80,7 +79,6 @@ class Book extends Model
     }
 
   
-      // ADD THESE ACCESSORS IF MISSING
     public function getFinalPriceAttribute()
     {
         if (!$this->activeDiscount) return (float) $this->price;
@@ -107,6 +105,87 @@ public function getDiscountDisplayAttribute()
             : '';
         
         return "{$amount} off{$expires}";
+    }
+
+    // ===== RATING & REVIEWS LOGIC =====
+    public function getAverageRatingAttribute()
+    {
+        return round($this->reviews()->where('is_approved', true)->avg('rating') ?: 0, 1);
+    }
+
+    public function getApprovedReviewsCountAttribute()
+    {
+        return $this->reviews()->where('is_approved', true)->count();
+    }
+
+    public function getRatingStarsHtmlAttribute()
+    {
+        $rating = $this->average_rating;
+        $html = '<div class="rating-stars-wrapper d-flex align-items-center gap-1">';
+        
+        for ($i = 1; $i <= 5; $i++) {
+            if ($i <= floor($rating)) {
+                $html .= '<i class="fa-solid fa-star text-warning"></i>';
+            } elseif ($i == ceil($rating) && ($rating - floor($rating) >= 0.3)) {
+                $html .= '<i class="fa-solid fa-star-half-stroke text-warning"></i>';
+            } else {
+                $html .= '<i class="fa-regular fa-star text-muted"></i>';
+            }
+        }
+        
+        $html .= '<span class="rating-text ms-2">(' . $rating . ' from ' . $this->approved_reviews_count . ' reviews)</span>';
+        $html .= '</div>';
+        
+        return $html;
+    }
+
+    public function getShortRatingStarsHtmlAttribute()
+    {
+        $rating = $this->average_rating;
+        $html = '<div class="rating-stars-short d-flex align-items-center gap-1" style="font-size: 0.85rem;">';
+        
+        for ($i = 1; $i <= 5; $i++) {
+            if ($i <= floor($rating)) {
+                $html .= '<i class="fa-solid fa-star text-warning"></i>';
+            } elseif ($i == ceil($rating) && ($rating - floor($rating) >= 0.3)) {
+                $html .= '<i class="fa-solid fa-star-half-stroke text-warning"></i>';
+            } else {
+                $html .= '<i class="fa-regular fa-star text-muted"></i>';
+            }
+        }
+        $html .= ' <span class="ms-1 fw-bold text-dark">' . $rating . '</span>';
+        $html .= '</div>';
+        
+        return $html;
+    }
+
+    public function getStarsOnlyHtmlAttribute()
+    {
+        $rating = $this->average_rating;
+        $html = '<div class="stars-only d-flex align-items-center gap-1">';
+        
+        for ($i = 1; $i <= 5; $i++) {
+            if ($i <= floor($rating)) {
+                $html .= '<i class="fa-solid fa-star"></i>';
+            } elseif ($i == ceil($rating) && ($rating - floor($rating) >= 0.3)) {
+                $html .= '<i class="fa-solid fa-star-half-stroke"></i>';
+            } else {
+                $html .= '<i class="fa-regular fa-star"></i>';
+            }
+        }
+        
+        $html .= '</div>';
+        
+        return $html;
+    }
+
+    public function getSingleStarRatingHtmlAttribute()
+    {
+        $rating = $this->average_rating;
+        return '<div class="single-star-rating d-flex align-items-center gap-1" style="color: #ff7b6b; font-weight: 700; font-size: 14px;">
+                    <i class="fa-solid fa-star"></i>
+                    <span>' . $rating . '</span>
+                </div>';
     }
 
     // ===== EXISTING STOCK ACCESSORS =====

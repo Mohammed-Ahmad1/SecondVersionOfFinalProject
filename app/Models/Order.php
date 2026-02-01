@@ -17,6 +17,11 @@ class Order extends Model
         'total_amount' => 'decimal:2',
     ];
 
+    public function getStatusAttribute()
+    {
+        return $this->order_status;
+    }
+
     // Relationships
     public function user()
     {
@@ -28,10 +33,21 @@ class Order extends Model
         return $this->belongsTo(Address::class);
     }
 
+    public function shippingAddress()
+    {
+        return $this->belongsTo(Address::class, 'address_id');
+    }
+
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
 
     // Accessor for formatted order ID
     public function getOrderIdAttribute()
@@ -55,6 +71,11 @@ class Order extends Model
     public function payments()
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
     }
     // Accessor for status label
     public function getStatusLabelAttribute()

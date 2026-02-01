@@ -1,4 +1,9 @@
 @extends('layouts.user')
+
+@section('style')
+<link rel="stylesheet" href="{{'assets/user/css/profile.css'}}">
+@endsection
+
 @section('content')
 <div class="container py-5">
     <div class="section-title text-center mb-5">
@@ -100,29 +105,3 @@
     </div>
 </div>
 @endsection
-
-@push('styles')
-<style>
-    .card {
-        border-radius: 10px;
-        transition: transform 0.3s;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-    .card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.12);
-    }
-    .card-header {
-        border-bottom: 2px solid #f0f0f0;
-        font-weight: 600;
-        color: #333;
-    }
-    .theme-btn.bg-danger {
-        background-color: #dc3545 !important;
-    }
-    .theme-btn.bg-danger:hover {
-        background-color: #c82333 !important;
-        transform: translateY(-1px);
-    }
-</style>
-@endpush

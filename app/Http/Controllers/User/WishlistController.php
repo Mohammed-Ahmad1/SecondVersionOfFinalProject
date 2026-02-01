@@ -12,9 +12,11 @@ class WishlistController extends Controller
     public function index()
     {
         $wishlist = Wishlist::where('user_id', auth()->id())
-            ->with('book', 'book.author', 'book.category')
+            ->with(['book' => function($q) {
+                $q->with(['author', 'category'])->withAvg('reviews', 'rating');
+            }])
             ->latest()
-            ->paginate(4);
+            ->paginate(6);
 
         return view('user.wishlist', compact('wishlist'));
     }
@@ -29,16 +31,16 @@ class WishlistController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function remove(Request $request, $id): JsonResponse
+    public function remove(Request $request, $bookId): JsonResponse
     {
-        $deleted = Wishlist::where('id', $id)
-            ->where('user_id', auth()->id())
+        $deleted = Wishlist::where('user_id', auth()->id())
+            ->where('book_id', $bookId)
             ->delete();
 
         if ($deleted) {
             return response()->json(['success' => true]);
         }
 
-        return response()->json(['success' => false], 404);
+        return response()->json(['success' => false, 'message' => 'Not found in wishlist'], 404);
     }
 }

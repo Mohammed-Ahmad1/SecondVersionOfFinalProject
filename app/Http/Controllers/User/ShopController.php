@@ -18,42 +18,112 @@ class ShopController extends Controller
     // ===============================
     // SHOP LIST
     // ===============================
- public function index(Request $request)
-{
-    $query = Book::with(['author', 'category'])
-        ->where('status', 'Active');
+    public function index(Request $request)
+    {
+        $query = Book::with(['author', 'category'])
+            ->withAvg('reviews', 'rating')
+            ->where('status', 'Active');
 
-    // Category filter
-    if ($request->filled('category')) {
-        $query->where('category_id', $request->category);
+        // Search
+        if ($request->filled('q')) {
+            $search = trim($request->q);
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'LIKE', "%$search%")
+                  ->orWhere('isbn', 'LIKE', "%$search%");
+            });
+        }
+
+        // Category filter
+        if ($request->filled('category')) {
+            $catId = $request->category;
+            $category = Category::find($catId);
+            
+            if ($category) {
+                if ($category->isParent()) {
+                    // Get IDs of all children plus the parent itself
+                    $categoryIds = $category->children()->pluck('id')->push($category->id);
+                    $query->whereIn('category_id', $categoryIds);
+                } else {
+                    $query->where('category_id', $catId);
+                }
+            }
+        }
+
+        // Rating Filter
+        if ($request->filled('rating')) {
+            $query->having('reviews_avg_rating', '>=', (int)$request->rating);
+        }
+
+        // Price Filter
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $request->min_price);
+        }
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        // Stock Filter
+        if ($request->filled('in_stock')) {
+            if ($request->in_stock == '1') {
+                $query->where('stock_quantity', '>', 0);
+            } elseif ($request->in_stock == '0') {
+                $query->where('stock_quantity', '<=', 0);
+            }
+        }
+
+        // On Sale Filter
+        if ($request->filled('on_sale')) {
+            $query->whereHas('activeDiscount', function($q) {
+                $q->where('is_active', true);
+            });
+        }
+
+        // Sorting Logic
+        $sort = $request->get('sort', 'default');
+        switch ($sort) {
+            case 'latest':
+                $query->latest();
+                break;
+            case 'oldest':
+                $query->oldest();
+                break;
+            case 'price_low_high':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_high_low':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'rating':
+                $query->orderBy('reviews_avg_rating', 'desc');
+                break;
+            case 'best_selling':
+                $query->withSum(['orderItems as total_sold' => function($q) {
+                    $q->whereHas('order', function($oq) {
+                        $oq->where('order_status', 'delivered');
+                    });
+                }], 'quantity')->orderBy('total_sold_sum_quantity', 'desc');
+                break;
+            case 'default':
+            default:
+                $query->latest();
+                break;
+        }
+
+        $books = $query->paginate(12)->withQueryString();
+        $categories = Category::whereNull('parent_id')->with('children')->get();
+
+        if (Auth::check()) {
+            $wishlistBookIds = Wishlist::where('user_id', Auth::id())
+                ->pluck('book_id')
+                ->toArray();
+            
+            $books->getCollection()->each(function ($book) use ($wishlistBookIds) {
+                $book->wishlistedByUser = in_array($book->id, $wishlistBookIds);
+            });
+        }
+
+        return view('user.shop', compact('books', 'categories', 'sort'));
     }
-
-    // Search
-    if ($request->filled('q')) {
-        $search = trim($request->q);
-        $query->where(function ($q) use ($search) {
-            $q->where('title', 'LIKE', "%$search%")
-              ->orWhere('isbn', 'LIKE', "%$search%");
-        });
-    }
-
-    // ✅ SHOW 8 BOOKS PER PAGE
-    $books = $query->paginate(8);
-    $categories = Category::all();
-
-    // ✅ Add wishlist status for authenticated users
-    if (Auth::check()) {
-        $wishlistBookIds = Wishlist::where('user_id', Auth::id())
-            ->pluck('book_id')
-            ->toArray();
-        
-        $books->getCollection()->each(function ($book) use ($wishlistBookIds) {
-            $book->wishlistedByUser = in_array($book->id, $wishlistBookIds);
-        });
-    }
-
-    return view('user.shop', compact('books', 'categories'));
-}
     // ===============================
     // BOOK DETAILS
     // ===============================
@@ -71,13 +141,33 @@ class ShopController extends Controller
         $relatedBooks = Book::where('category_id', $book->category_id)
             ->where('id', '!=', $book->id)
             ->where('status', 'Active')
+            ->with(['author', 'category', 'activeDiscount'])
+            ->withAvg(['reviews' => fn($q) => $q->where('is_approved', true)], 'rating')
+            ->withCount(['reviews' => fn($q) => $q->where('is_approved', true)])
             ->take(4)
             ->get();
+
+        $hasPurchased = false;
+        $alreadyReviewed = false;
+        if (Auth::check()) {
+            $hasPurchased = \App\Models\Order::where('user_id', Auth::id())
+                ->where('order_status', 'delivered')
+                ->whereHas('items', function ($query) use ($book) {
+                    $query->where('product_id', $book->id);
+                })
+                ->exists();
+
+            $alreadyReviewed = \App\Models\Review::where('book_id', $book->id)
+                ->where('user_id', Auth::id())
+                ->exists();
+        }
 
         return view('user.shop-details', compact(
             'book',
             'relatedBooks',
-            'approvedReviews'
+            'approvedReviews',
+            'hasPurchased',
+            'alreadyReviewed'
         ));
     }
 
@@ -86,23 +176,45 @@ class ShopController extends Controller
     // ===============================
     public function storeReview(Request $request, Book $book)
     {
+        if (!Auth::check()) {
+            return back()->with('error', 'Please login to submit a review.');
+        }
+
+        $hasPurchased = \App\Models\Order::where('user_id', Auth::id())
+            ->where('order_status', 'delivered')
+            ->whereHas('items', function ($query) use ($book) {
+                $query->where('product_id', $book->id);
+            })
+            ->exists();
+
+        if (!$hasPurchased) {
+            return back()->with('error', 'You can only review books you have purchased and received.');
+        }
+
+        $alreadyReviewed = Review::where('book_id', $book->id)
+            ->where('user_id', Auth::id())
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return back()->with('error', 'You have already reviewed this book.');
+        }
+
         $request->validate([
-            'customer_name'  => 'required|string|max:100',
-            'customer_email' => 'required|email',
-            'rating'         => 'required|integer|min:1|max:5',
-            'comment'        => 'required|string|max:1000'
+            'rating'  => 'required|integer|min:1|max:5',
+            'comment' => 'required|string|max:1000'
         ]);
 
         Review::create([
-            'book_id' => $book->id,
-            'customer_name' => $request->customer_name,
-            'customer_email' => $request->customer_email,
-            'rating' => $request->rating,
-            'comment' => $request->comment,
-            'is_approved' => false
+            'book_id'        => $book->id,
+            'user_id'        => Auth::id(),
+            'customer_name'  => Auth::user()->name,
+            'customer_email' => Auth::user()->email,
+            'rating'         => $request->rating,
+            'comment'        => $request->comment,
+            'is_approved'    => true
         ]);
 
-        return back()->with('success', 'Review submitted for approval.');
+        return back()->with('success', 'Your review has been submitted.');
     }
 
     // ===============================

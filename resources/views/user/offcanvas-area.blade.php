@@ -6,7 +6,7 @@
                     <div class="offcanvas__top mb-5 d-flex justify-content-between align-items-center">
                         <div class="offcanvas__logo">
                             <a href="{{ route('user.home') }}">
-                                <img src="assets/img/logo/logo.svg" alt="logo-img">
+                                <img src="{{ asset('assets/user/images/logo/logo.svg') }}" alt="logo-img">
                             </a>
                         </div>
                         <div class="offcanvas__close">
@@ -28,7 +28,7 @@
                                     <i class="fal fa-map-marker-alt"></i>
                                 </div>
                                 <div class="offcanvas__contact-text">
-                                    <a target="_blank" href="{{ route('user.news-grid') }}">Main Street, Melbourne, Australia</a>
+                                    <a target="_blank" href="{{ route('user.contact') }}">79 Sleepy Hollow St, Jamaica, New York</a>
                                 </div>
                             </li>
                             <li class="d-flex align-items-center">
@@ -36,8 +36,8 @@
                                     <i class="fal fa-envelope"></i>
                                 </div>
                                 <div class="offcanvas__contact-text">
-                                    <a href="mailto:info@example.com"><span
-                                            class="mailto:info@example.com">info@example.com</span></a>
+                                    <a href="mailto:readit@gmail.com"><span
+                                            class="mailto:readit@gmail.com">readit@gmail.com</span></a>
                                 </div>
                             </li>
                             <li class="d-flex align-items-center">
@@ -45,7 +45,7 @@
                                     <i class="fal fa-clock"></i>
                                 </div>
                                 <div class="offcanvas__contact-text">
-                                    <a target="_blank" href="{{ route('user.news-grid') }}">Mod-friday, 09am -05pm</a>
+                                    <a target="_blank" href="#">Mon - Fri, 09am - 05pm</a>
                                 </div>
                             </li>
                             <li class="d-flex align-items-center">
@@ -53,7 +53,7 @@
                                     <i class="far fa-phone"></i>
                                 </div>
                                 <div class="offcanvas__contact-text">
-                                    <a href="tel:+11002345909">+11002345909</a>
+                                    <a href="tel:+67041390762">+670 413 90 762</a>
                                 </div>
                             </li>
                         </ul>
@@ -63,10 +63,10 @@
                             </a>
                         </div>
                         <div class="social-icon d-flex align-items-center">
-                            <a href="https://www.facebook.com/"><i class="fab fa-facebook-f"></i></a>
-                            <a href="https://x.com/"><i class="fab fa-twitter"></i></a>
-                            <a href="https://www.youtube.com/"><i class="fab fa-youtube"></i></a>
-                            <a href="https://www.linkedin.com/"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>

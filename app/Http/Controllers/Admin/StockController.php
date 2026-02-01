@@ -65,7 +65,7 @@ class StockController extends Controller
     {
         $adjustments = StockAdjustment::where('book_id', $book->id)
                          ->orderBy('created_at', 'desc')
-                         ->paginate(10);
+                         ->paginate(5);
 
         return view('admin.stock-history', compact('book', 'adjustments'));
     }

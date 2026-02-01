@@ -22,6 +22,7 @@ use App\Http\Controllers\User\AuthorController as UserAuthorController;
 
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
+use App\Http\Controllers\User\CheckoutController;
 
 // ==========================
 // AUTH ROUTES
@@ -60,29 +61,34 @@ Route::get('/news-contact', fn() => view('user.contact'))->name('user.news-conta
 // ==========================
 Route::middleware(['auth'])->group(function () {
     
-    // 🛒 CART ROUTES
+    //  CART ROUTES
     Route::get('/cart', [ShopController::class, 'cart'])->name('user.shop-cart');
     Route::post('/cart/add/{book}', [ShopController::class, 'addToCart'])->name('user.cart.add');
     Route::post('/cart/update', [ShopController::class, 'updateCart'])->name('user.cart.update');
     Route::delete('/cart/remove/{id}', [ShopController::class, 'removeFromCart'])->name('user.cart.remove');
     
-    // 💰 COUPON ROUTES
+    //  COUPON ROUTES
     Route::post('/cart/apply-coupon', [ShopController::class, 'applyCoupon'])->name('user.cart.apply-coupon');
+    Route::delete('/cart/remove-coupon', [ShopController::class, 'removeCoupon'])->name('user.cart.remove-coupon');
   
-    // ❤️ WISHLIST ROUTES — ONLY ONE REMOVE ROUTE
+    //  WISHLIST ROUTES — ONLY ONE REMOVE ROUTE
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('user.wishlist');
     Route::post('/wishlist/add/{book}', [WishlistController::class, 'add'])->name('user.wishlist.add');
     Route::delete('/wishlist/remove/{id}', [WishlistController::class, 'remove'])->name('user.wishlist.remove');
     
-    // 🛍️ CHECKOUT
-    Route::get('/checkout', fn() => view('user.checkout'))->name('user.checkout');
+    // CHECKOUT
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('user.checkout');
+    Route::post('/checkout/payment-intent', [CheckoutController::class, 'createPaymentIntent'])->name('user.checkout.payment-intent');
+    Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('user.checkout.process');
+    Route::get('/checkout/success', [CheckoutController::class, 'success'])->name('user.checkout.success');
+    Route::get('/checkout/cancel', [CheckoutController::class, 'cancel'])->name('user.checkout.cancel');
     
-    // 👤 USER PROFILE ROUTES
+    // USER PROFILE ROUTES
     Route::get('/user/profile', [ProfileController::class, 'edit'])->name('user.profile');
     Route::put('/user/profile', [ProfileController::class, 'update'])->name('user.profile.update');
     Route::put('/user/profile/password', [ProfileController::class, 'updatePassword'])->name('user.profile.password');
     
-    // 📦 ORDER MANAGEMENT
+    //  ORDER MANAGEMENT
     Route::get('/user/orders', [UserOrderController::class, 'index'])->name('user.orders');
     Route::get('/user/orders/{order}', [UserOrderController::class, 'show'])->name('user.order.show');
 });
@@ -130,9 +136,5 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     // Review Management
     Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
     Route::get('/reviews/{review}', [ReviewController::class, 'show'])->name('reviews.show');
-    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])->name('reviews.edit');
-    Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
-    Route::patch('/reviews/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
-    Route::patch('/reviews/{review}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
 });

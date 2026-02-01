@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Validator;
 
 class ProfileController extends Controller
 {
-    // ✅ REMOVED middleware from constructor - applied in routes instead
     
     public function edit()
     {

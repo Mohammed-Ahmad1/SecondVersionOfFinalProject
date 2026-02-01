@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
 {
-    // ✅ REMOVED __construct() - middleware handled in routes/web.php
     
     public function index()
     {
@@ -16,7 +15,7 @@ class OrderController extends Controller
             ->latest()
             ->paginate(10);
         
-        return view('user.orders', compact('orders')); // Ensure this view exists
+        return view('user.orders', compact('orders'));
     }
 
     public function show($id)
@@ -25,6 +24,6 @@ class OrderController extends Controller
             ->with(['items.book', 'shippingAddress', 'payment'])
             ->findOrFail($id);
         
-        return view('user.order-show', compact('order')); // Ensure this view exists
+        return view('user.order-show', compact('order'));
     }
 }

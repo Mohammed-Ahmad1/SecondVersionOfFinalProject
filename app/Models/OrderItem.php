@@ -17,6 +17,11 @@ class OrderItem extends Model
         'price_at_time' => 'decimal:2',
     ];
 
+    public function getPriceAttribute()
+    {
+        return $this->price_at_time;
+    }
+
     public function book()
     {
         return $this->belongsTo(Book::class, 'product_id');

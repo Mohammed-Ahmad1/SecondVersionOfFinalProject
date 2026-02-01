@@ -4,21 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>BookHaven - Login & Register</title>
+    <title>Readify - Login & Register</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('auth/login.css') }}" rel="stylesheet">
 </head>
 <body>
 
-
-    
-
-    
-
     <div class="auth-container">
         <div class="auth-left">
             <div class="book-icon">📚</div>
-            <h1>BookHaven</h1>
+            <h1>Readify</h1>
             <p>Discover your next favorite book in our extensive collection. Join thousands of readers in their literary journey.</p>
         </div>
 
@@ -32,6 +27,7 @@
 
                 <form id="loginFormElement" onsubmit="handleLogin(event)">
                     <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="redirect" value="{{ request('redirect') }}">
                     <div class="form-group">
                         <label class="form-label">Email Address</label>
                         <input type="email" class="form-control" id="loginEmail" name="email" placeholder="Enter your email" required>
@@ -56,7 +52,7 @@
             <!-- Register Form -->
             <div id="registerForm" class="form-container">
                 <h2 class="form-title">Create Account</h2>
-                <p class="form-subtitle">Join BookHaven today</p>
+                <p class="form-subtitle">Join Readify today</p>
 
                 <div id="registerAlert" class="alert alert-danger"></div>
 

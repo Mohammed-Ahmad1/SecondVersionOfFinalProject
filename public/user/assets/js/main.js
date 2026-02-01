@@ -63,13 +63,13 @@ Description: Boimela - Books Library eCommerce Store
 
     //>> Sticky Header Js Start <<//
 
-    $windowOn.on("scroll", function () {
+    /* $windowOn.on("scroll", function () {
       if ($(this).scrollTop() > 250) {
         $("#header-sticky").addClass("sticky");
       } else {
         $("#header-sticky").removeClass("sticky");
       }
-    });
+    }); */
 
     // 04.Video Popup
     $(".img-popup").magnificPopup({
@@ -116,21 +116,21 @@ Description: Boimela - Books Library eCommerce Store
         speed: 2000,
         loop: true,
         autoplay: {
-          delay: 2000,
+          delay: 3000,
           disableOnInteraction: false,
         },
         breakpoints: {
           1499: {
-            slidesPerView: 5,
+            slidesPerView: 3,
           },
           1399: {
-            slidesPerView: 4,
+            slidesPerView: 3,
           },
           1199: {
             slidesPerView: 3,
           },
           991: {
-            slidesPerView: 3,
+            slidesPerView: 2,
           },
           767: {
             slidesPerView: 2,
@@ -260,7 +260,7 @@ Description: Boimela - Books Library eCommerce Store
         speed: 2500,
         loop: true,
         autoplay: {
-          delay: 2500,
+          delay: 3000,
           disableOnInteraction: false,
         },
         navigation: {
@@ -269,7 +269,7 @@ Description: Boimela - Books Library eCommerce Store
         },
         breakpoints: {
           1399: {
-            slidesPerView: 6,
+            slidesPerView: 4,
           },
           1199: {
             slidesPerView: 4,

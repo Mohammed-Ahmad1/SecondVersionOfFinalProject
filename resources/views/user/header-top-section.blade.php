@@ -50,10 +50,17 @@
                         </div>
                     </div>
                     <div class="content">
-                        <button id="openButton" class="account-text d-flex align-items-center gap-2">
-                            <i class="fa-regular fa-user"></i>
-                            Log in
-                        </button>
+                        @guest
+                            <button id="openButton" class="account-text d-flex align-items-center gap-2">
+                                <i class="fa-regular fa-user"></i>
+                                Log in
+                            </button>
+                        @else
+                            <a href="{{ route('user.profile') }}" class="account-text d-flex align-items-center gap-2">
+                                <i class="fa-regular fa-user"></i>
+                                {{ auth()->user()->name }}
+                            </a>
+                        @endguest
                     </div>
                 </div>
             </div>

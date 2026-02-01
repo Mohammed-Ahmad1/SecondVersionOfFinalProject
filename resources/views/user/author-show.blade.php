@@ -40,7 +40,7 @@
 
     <!-- Breadcumb Section Start -->
     <div class="breadcrumb-wrapper bg-cover section-padding"
-        style="background-image: url({{ asset('user/assets/img/hero/breadcrumb-bg.jpg') }});">
+        style="background-image: url({{ asset('assets/user/images/hero/breadcrumb-bg.jpg') }});">
         <div class="container">
             <div class="page-heading">
                 <h1>Author Profile</h1>
@@ -57,26 +57,22 @@
         </div>
     </div>
 
-    <!-- Author Profile Header -->
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/author-show.css') }}">
+@endpush
     <section class="author-profile-header fix section-padding pb-0">
         <div class="container">
             <div class="author-profile-wrapper">
                 <div class="row g-4 align-items-center">
                     <div class="col-lg-3">
                         <div class="author-avatar">
-                            <img src="{{ asset('user/assets/img/team/placeholder.jpg') }}" alt="{{ $author->name }}" class="rounded-circle img-fluid">
+                            <img src="{{ filter_var($author->image, FILTER_VALIDATE_URL) ? $author->image : ($author->image ? asset('storage/' . $author->image) : 'https://ui-avatars.com/api/?name=' . urlencode($author->name) . '&background=ff7b6b&color=fff&size=512') }}" alt="{{ $author->name }}" class="rounded-circle img-fluid shadow-sm">
                         </div>
                     </div>
                     <div class="col-lg-9">
                         <div class="author-info">
                             <h2 class="mb-1">{{ $author->name }}</h2>
-                            <div class="social-icons mb-3">
-                                <a href="#" class="btn btn-outline-secondary btn-sm me-2"><i class="fab fa-facebook-f"></i></a>
-                                <a href="#" class="btn btn-outline-secondary btn-sm me-2"><i class="fab fa-twitter"></i></a>
-                                <a href="#" class="btn btn-outline-secondary btn-sm me-2"><i class="fab fa-youtube"></i></a>
-                                <a href="#" class="btn btn-outline-secondary btn-sm"><i class="fab fa-linkedin-in"></i></a>
-                            </div>
-                            <p class="mt-3">
+                            <p class="mt-4 lead text-muted">
                                 {{ $author->biography ?? 'No biography available. This author has not yet shared their story.' }}
                             </p>
                         </div>
@@ -109,7 +105,7 @@
                                 <div class="shop-box-items style-2">
                                     <div class="book-thumb center">
                                         <a href="{{ route('user.shop-details', $book) }}">
-                                            <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('user/assets/img/book/placeholder.png') }}" alt="{{ $book->title }}">
+                                            <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('assets/user/images/book/placeholder.png') }}" alt="{{ $book->title }}">
                                         </a>
                                         @if($book->price < 35)
                                             <ul class="post-box">
@@ -120,8 +116,9 @@
                                             </ul>
                                         @endif
                                         <ul class="shop-icon d-grid justify-content-center align-items-center">
-                                            <li><a href="#"><i class="far fa-heart"></i></a></li>
-                                            <li><a href="#"><img class="icon" src="{{ asset('user/assets/img/icon/shuffle.svg') }}" alt="svg-icon"></a></li>
+                                            <li>
+                                                <livewire:user.add-to-wishlist :book="$book" :key="'author-wishlist-'.$book->id" />
+                                            </li>
                                             <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
                                         </ul>
                                     </div>
@@ -129,29 +126,24 @@
                                         <h5>{{ optional($book->category)->name ?? 'Uncategorized' }}</h5>
                                         <h3><a href="{{ route('user.shop-details', $book) }}">{{ Str::limit($book->title, 40) }}</a></h3>
                                         <ul class="price-list">
-                                            <li>${{ number_format($book->price, 2) }}</li>
-                                            @if($book->price < 39.99)
-                                                <li><del>$39.99</del></li>
+                                            @if($book->activeDiscount)
+                                                <li>${{ number_format($book->final_price, 2) }}</li>
+                                                <li><del>${{ number_format($book->price, 2) }}</del></li>
+                                            @else
+                                                <li>${{ number_format($book->price, 2) }}</li>
                                             @endif
                                         </ul>
                                         <ul class="author-post">
                                             <li class="authot-list">
-                                                <span class="thumb">
-                                                    <img src="{{ asset('user/assets/img/testimonial/client-1.png') }}" alt="author">
-                                                </span>
-                                                <span class="content">{{ optional($book->author)->name ?? 'Unknown' }}</span>
+                                                <span class="content">{{ optional($book->author)->name ?? 'Author' }}</span>
                                             </li>
                                             <li class="star">
-                                                <i class="fa-solid fa-star"></i>
-                                                <i class="fa-solid fa-star"></i>
-                                                <i class="fa-solid fa-star"></i>
-                                                <i class="fa-solid fa-star"></i>
-                                                <i class="fa-regular fa-star"></i>
+                                                {!! $book->single_star_rating_html !!}
                                             </li>
                                         </ul>
                                     </div>
                                     <div class="shop-button">
-                                        <a href="{{ route('user.shop-details', $book) }}" class="theme-btn">Add To Cart</a>
+                                        <livewire:user.add-to-cart :book="$book" :key="'author-cart-'.$book->id" />
                                     </div>
                                 </div>
                             </div>

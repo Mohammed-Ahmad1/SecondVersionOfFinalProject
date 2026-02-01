@@ -55,7 +55,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const response = await fetch('/login', {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': csrfToken
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: formData
             });
@@ -64,8 +65,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (data.success) {
                 showAlert('loginAlert', data.message, 'success');
+                
+                // Get redirect URL from query parameter
+                const urlParams = new URLSearchParams(window.location.search);
+                const redirectUrl = urlParams.get('redirect');
+                
                 setTimeout(() => {
-                    window.location.href = data.redirect;
+                    window.location.href = redirectUrl || data.redirect;
                 }, 1500);
             } else {
                 showAlert('loginAlert', data.message);
@@ -112,7 +118,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const response = await fetch('/register', {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': csrfToken
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: formData
             });

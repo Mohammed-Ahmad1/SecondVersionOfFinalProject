@@ -30,13 +30,19 @@ class Coupon extends Model
     // Accessor for status badge class
     public function getStatusBadgeClassAttribute()
     {
-        return $this->is_active ? 'bg-success' : 'bg-danger';
+        if (!$this->is_active) return 'bg-danger';
+        if ($this->is_expired) return 'bg-warning';
+        if ($this->has_reached_limit) return 'bg-warning';
+        return 'bg-success';
     }
 
     // Accessor for status label
     public function getStatusLabelAttribute()
     {
-        return $this->is_active ? 'Active' : 'Inactive';
+        if (!$this->is_active) return 'Inactive';
+        if ($this->is_expired) return 'Expired';
+        if ($this->has_reached_limit) return 'Limit Reached';
+        return 'Active';
     }
 
     // Check if coupon is expired

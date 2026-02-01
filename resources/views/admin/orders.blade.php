@@ -8,34 +8,39 @@
         <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i> Order Management</h5>
     </div>
     
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+    <div style="padding: 0 2rem;">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+                <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-    <!-- Filters -->
-    <form method="GET" action="{{ route('admin.orders.index') }}" class="row mb-3">
-        <div class="col-md-3">
-            <select class="form-select" name="status">
-                <option value="">All Status</option>
-                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>Delivered</option>
-                <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <input type="date" class="form-control" name="from_date" value="{{ request('from_date') }}" placeholder="From Date">
-        </div>
-        <div class="col-md-3">
-            <input type="date" class="form-control" name="to_date" value="{{ request('to_date') }}" placeholder="To Date">
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">Reset</a>
-        </div>
-    </form>
+        <!-- Filters -->
+        <form method="GET" action="{{ route('admin.orders.index') }}" class="row mb-4 g-3">
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                    <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="from_date" value="{{ request('from_date') }}" placeholder="From Date">
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="to_date" value="{{ request('to_date') }}" placeholder="To Date">
+            </div>
+            <div class="col-md-2">
+                <input type="text" class="form-control" name="search" value="{{ request('search') }}" placeholder="Order ID or Customer">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-1">Filter</button>
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-hover">

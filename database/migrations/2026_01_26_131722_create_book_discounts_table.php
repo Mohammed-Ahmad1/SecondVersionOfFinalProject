@@ -16,7 +16,6 @@ return new class extends Migration
             $table->dateTime('valid_until')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            // ⚠️ NO UNIQUE CONSTRAINT - handled safely in application logic
         });
     }
 

@@ -32,6 +32,19 @@
                 <textarea class="form-control" id="description" name="description" rows="3">{{ old('description', $category->description) }}</textarea>
             </div>
 
+            <div class="mb-3">
+                <label for="parent_id" class="form-label">Parent Category</label>
+                <select class="form-control" id="parent_id" name="parent_id">
+                    <option value="">None (Parent Category)</option>
+                    @foreach($parentCategories as $parent)
+                        <option value="{{ $parent->id }}" {{ old('parent_id', $category->parent_id) == $parent->id ? 'selected' : '' }}>
+                            {{ $parent->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <small class="form-text text-muted">Select a parent category to make this a subcategory</small>
+            </div>
+
         
             <button type="submit" class="btn btn-primary">Update Category</button>
             <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">Cancel</a>

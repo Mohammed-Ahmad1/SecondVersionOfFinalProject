@@ -1,4 +1,9 @@
 @extends('layouts.user')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/home.css') }}">
+@endpush
+
 @section('content')
 <!-- Cursor follower -->
 <div class="cursor-follower"></div>
@@ -34,19 +39,19 @@
 </button>
 
 <!-- Hero Section start -->
-<div class="hero-section hero-1 fix bg-cover" style="background-image: url({{ asset('user/assets/img/hero/hero-bg-1.jpg') }});">
+<div class="hero-section hero-1 fix bg-cover" style="background-image: url({{ asset('assets/user/images/hero/hero-bg-1.jpg') }});">
     <div class="book-shape float-bob-y">
-        <img src="{{ asset('user/assets/img/hero/book-shape.png') }}" alt="img">
+        <img src="{{ asset('assets/user/images/hero/book-shape.png') }}" alt="img">
     </div>
     <div class="book-shape-2 float-bob-y">
-        <img src="{{ asset('user/assets/img/hero/book-2.png') }}" alt="img">
+        <img src="{{ asset('assets/user/images/hero/book-2.png') }}" alt="img">
     </div>
     <div class="container">
         <div class="row">
             <div class="hero-main-wrapper">
                 <div class="hero-content">
                     <h4 class="wow fadeInUp" data-wow-delay=".2s">Editor's Choice Best Books <span>Up to 50% Off</span></h4>
-                    <h1 class="wow fadeInUp" data-wow-delay=".4s">Your Next Favorite Book <br> Is Just a <span class="line-shape">Click Away <img src="{{ asset('user/assets/img/hero/line-shape.png') }}" alt="shape"></span></h1>
+                    <h1 class="wow fadeInUp" data-wow-delay=".4s">Your Next Favorite Book <br> Is Just a <span class="line-shape">Click Away <img src="{{ asset('assets/user/images/hero/line-shape.png') }}" alt="shape"></span></h1>
                     <p class="wow fadeInUp" data-wow-delay=".6s">Discover hand-picked titles from top authors across all genres.
                         <br> Enjoy exclusive deals, limited-time discounts, and stories you'll love.</p>
                 </div>
@@ -55,12 +60,14 @@
                     <a href="{{ route('user.shop') }}" class="theme-btn style-2 wow fadeInUp" data-wow-delay="1s">View All Books <i class="fa-solid fa-arrow-right-long"></i></a>
                 </div>
                 <div class="girl-img">
-                    <img src="{{ asset('user/assets/img/hero-girl-1.png') }}" alt="img">
+                    <img src="{{ asset('assets/user/images/hero-girl-1.png') }}" alt="img">
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+
 
 <!-- Feature Section start -->
 <section class="feature-section fix section-padding">
@@ -82,6 +89,14 @@
                 <div class="icon"><i class="icon-icon-4"></i></div>
                 <div class="content"><h3>Daily Offers</h3><p>20% off by subscribing</p></div>
             </div>
+            <div class="feature-box-items wow fadeInUp" data-wow-delay="1s">
+                <div class="icon"><i class="fa-solid fa-truck-fast"></i></div>
+                <div class="content"><h3>Free Shipping</h3><p>On all orders</p></div>
+            </div>
+            <div class="feature-box-items wow fadeInUp" data-wow-delay="1.2s">
+                <div class="icon"><i class="fa-solid fa-rotate-left"></i></div>
+                <div class="content"><h3>Easy Returns</h3><p>30-day return policy</p></div>
+            </div>
         </div>
     </div>
 </section>
@@ -102,42 +117,35 @@
                     <div class="shop-box-items style-2">
                         <div class="book-thumb center">
                             <a href="{{ route('user.shop-details', $book) }}">
-                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('user/assets/img/book/placeholder.png') }}" alt="{{ $book->title }}">
+                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('assets/user/images/book/placeholder.png') }}" alt="{{ $book->title }}">
                             </a>
                             <ul class="shop-icon d-grid justify-content-center align-items-center">
                                 <li>
-                                    @if(auth()->check() && isset($wishlist[$book->id]))
-                                        <a href="#" class="wishlist-toggle text-danger" data-id="{{ $book->id }}" data-action="remove" title="Remove from wishlist">
-                                            <i class="fas fa-heart"></i>
-                                        </a>
-                                    @else
-                                        <a href="#" class="wishlist-toggle" data-id="{{ $book->id }}" data-action="add" title="Add to wishlist">
-                                            <i class="far fa-heart"></i>
-                                        </a>
-                                    @endif
+                                    <livewire:user.add-to-wishlist :book="$book" :key="'featured-wishlist-'.$book->id" />
                                 </li>
-                                <li><a href="#"><img class="icon" src="{{ asset('user/assets/img/icon/shuffle.svg') }}" alt="svg-icon"></a></li>
                                 <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
                             </ul>
                         </div>
                         <div class="shop-content">
-                            <h5>{{ optional($book->category)->name ?? 'Uncategorized' }}</h5>
+                            <div class="author-post">
+                                <span class="authot-list"><span class="content">{{ optional($book->author)->name ?? 'Author' }}</span></span>
+                            </div>
                             <h3><a href="{{ route('user.shop-details', $book) }}">{{ Str::limit($book->title, 40) }}</a></h3>
-                            <ul class="price-list">
-                                <li>${{ number_format($book->price, 2) }}</li>
-                            </ul>
-                            <ul class="author-post">
-                                <li class="authot-list">
-                                    <span class="thumb">
-                                        <img src="{{ asset('user/assets/img/testimonial/client-1.png') }}" alt="author">
-                                    </span>
-                                    <span class="content">{{ optional($book->author)->name ?? 'Unknown' }}</span>
-                                </li>
-                              
-                            </ul>
+                            
+                            <div class="price-rating-row">
+                                <ul class="compact-price-list">
+                                    @if($book->activeDiscount)
+                                        <li class="new-price">${{ number_format($book->final_price, 2) }}</li>
+                                        <li class="old-price"><del class="text-muted">${{ number_format($book->price, 2) }}</del></li>
+                                    @else
+                                        <li>${{ number_format($book->price, 2) }}</li>
+                                    @endif
+                                </ul>
+                                {!! $book->single_star_rating_html !!}
+                            </div>
                         </div>
                         <div class="shop-button">
-                            <a href="{{ route('user.shop-details', $book) }}" class="theme-btn">Add To Cart</a>
+                            <livewire:user.add-to-cart :book="$book" :key="'featured-cart-'.$book->id" />
                         </div>
                     </div>
                 </div>
@@ -149,11 +157,11 @@
 
 <!-- Top Categories Section -->
 <section class="book-catagories-section fix section-padding bg-cover"
-    style="background-image: url({{ asset('user/assets/img/ReadBook.png') }});">
+    style="background-image: url({{ asset('assets/user/images/ReadBook.png') }});">
     <div class="container">
         <div class="book-catagories-wrapper">
             <div class="section-title text-center">
-                <span class="icon"><img src="{{ asset('user/assets/img/icon/icon-24.svg') }}" alt="icon"></span>
+                <span class="icon"><img src="{{ asset('assets/user/images/icon/icon-24.svg') }}" alt="icon"></span>
                 <h2 class="wow fadeInUp" data-wow-delay=".3s">Top Categories Book</h2>
             </div>
             <div class="swiper book-catagories-slider">
@@ -161,14 +169,14 @@
                     @foreach($topCategories as $category)
                     <div class="swiper-slide">
                         <div class="book-catagories-items">
-                            <div class="book-thumb">
-                                <p>{{$category->name}}</p>
-                                <div class="book-box">
-                                    {{ $category->books_count }} books
-                                </div>
+                            <div class="category-icon">
+                                <i class="fas fa-book-open"></i>
                             </div>
                             <div class="book-content">
                                 <h6><a href="{{ route('user.shop', ['category' => $category->id]) }}">{{ $category->name }}</a></h6>
+                                <div class="book-box">
+                                    {{ $category->total_books_count }} Volumes
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -193,56 +201,39 @@
             <div class="shop-box-items style-2">
                 <div class="book-thumb center">
                     <a href="{{ route('user.shop-details', $book) }}">
-                        <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('user/assets/img/book/placeholder.png') }}" alt="{{ $book->title }}">
+                        <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('assets/user/images/book/placeholder.png') }}" alt="{{ $book->title }}">
                     </a>
                     <ul class="shop-icon d-grid justify-content-center align-items-center">
                         <li>
-                            @if(auth()->check() && isset($wishlist[$book->id]))
-                                <a href="#" class="wishlist-toggle text-danger" data-id="{{ $book->id }}" data-action="remove" title="Remove from wishlist">
-                                    <i class="fas fa-heart"></i>
-                                </a>
-                            @else
-                                <a href="#" class="wishlist-toggle" data-id="{{ $book->id }}" data-action="add" title="Add to wishlist">
-                                    <i class="far fa-heart"></i>
-                                </a>
-                            @endif
+                            <livewire:user.add-to-wishlist :book="$book" :key="'readit-wishlist-'.$book->id" />
                         </li>
-                        <li><a href="#"><img class="icon" src="{{ asset('user/assets/img/icon/shuffle.svg') }}" alt="svg-icon"></a></li>
                         <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
                     </ul>
                 </div>
                 <div class="shop-content">
-                    <h5>{{ optional($book->category)->name ?? 'Uncategorized' }}</h5>
+                    <div class="author-post">
+                        <span class="authot-list"><span class="content">{{ optional($book->author)->name ?? 'Author' }}</span></span>
+                    </div>
                     <h3><a href="{{ route('user.shop-details', $book) }}">{{ Str::limit($book->title, 40) }}</a></h3>
 
-                    
-                    <ul class="price-list">
-                        <li>${{ number_format($book->price, 2) }}</li>
-                    </ul>
-                    <ul class="author-post">
-                        <li class="authot-list">
-                              <span class="thumb">
-                                        <img src="{{ asset('user/assets/img/testimonial/client-1.png') }}" alt="author">
-                                    </span>
-                            <span class="content">{{ optional($book->author)->name ?? 'Unknown' }}</span>
-                        </li>
-                        <li class="star">
-                      
-                    </ul>
+                    <div class="price-rating-row">
+                        <ul class="compact-price-list">
+                            @if($book->activeDiscount)
+                                <li class="new-price">${{ number_format($book->final_price, 2) }}</li>
+                                <li class="old-price"><del class="text-muted">${{ number_format($book->price, 2) }}</del></li>
+                            @else
+                                <li>${{ number_format($book->price, 2) }}</li>
+                            @endif
+                        </ul>
+                        {!! $book->single_star_rating_html !!}
+                    </div>
                 </div>
                 <div class="shop-button">
-                    <a href="{{ route('user.shop-details', $book) }}" class="theme-btn">Add To Cart</a>
+                    <livewire:user.add-to-cart :book="$book" :key="'readit-cart-'.$book->id" />
                 </div>
             </div>
             @endforeach
 
-            <div class="cta-shop-box">
-                <h2 class="wow fadeInUp" data-wow-delay=".2s">Find Your Nest Books!</h2>
-                <h6 class="wow fadeInUp" data-wow-delay=".4s">And get your 25% discount now!</h6>
-                <a href="{{ route('user.shop') }}" class="theme-btn wow fadeInUp" data-wow-delay=".6s">Shop Now <i class="fa-solid fa-arrow-right-long"></i></a>
-                <div class="girl-shape"><img src="{{ asset('user/assets/img/girl-shape.png') }}" alt="shape-img"></div>
-                <div class="circle-shape"><img src="{{ asset('user/assets/img/circle-shape.png') }}" alt="shape-img"></div>
-            </div>
         </div>
     </div>
 </section>
@@ -250,11 +241,11 @@
 <!-- CTA Banner -->
 <section class="cta-banner-section fix section-padding pt-0">
     <div class="container">
-        <div class="cta-banner-wrapper section-padding bg-cover" style="background-image: url('{{ asset('user/assets/img/cta-banner.jpg') }}');">
-            <div class="book-shape"><img src="{{ asset('user/assets/img/cta-book-2.png') }}" alt="shape-img"></div>
-            <div class="book-shape-2"><img src="{{ asset('user/assets/img/cta-book.png') }}" alt="shape-img"></div>
+        <div class="cta-banner-wrapper section-padding bg-cover" style="background-color: #ff7b6b; border-radius: 20px;">
+            <div class="book-shape"><img src="{{ asset('assets/user/images/cta-book-2.png') }}" alt="shape-img"></div>
+            <div class="book-shape-2"><img src="{{ asset('assets/user/images/cta-book.png') }}" alt="shape-img"></div>
             <div class="cta-content text-center">
-                <span class="wow fadeInUp" data-wow-delay=".2s">Get 25% <img src="{{ asset('user/assets/img/line-shape.png') }}" alt=""></span>
+                <span class="wow fadeInUp" data-wow-delay=".2s">Get 25% <img src="{{ asset('assets/user/images/line-shape.png') }}" alt=""></span>
                 <h2 class="mb-40 wow fadeInUp" data-wow-delay=".4s">discount in all <br> kind of super Selling</h2>
                 <a href="{{ route('user.shop') }}" class="theme-btn wow fadeInUp" data-wow-delay=".6s">Shop Now<i class="fa-solid fa-arrow-right-long"></i></a>
             </div>
@@ -264,7 +255,7 @@
 
 <!-- Top Rating Books -->
 <section class="top-ratting-book-section fix section-padding bg-cover"
-    style="background-image: url({{ asset('user/assets/img/ratting-bg.jpg') }});">
+    style="background-image: url({{ asset('assets/user/images/ratting-bg.jpg') }});">
     <div class="container">
         <div class="top-ratting-book-wrapper">
             <div class="section-title-area">
@@ -273,49 +264,40 @@
                 </div>
                 <a href="{{ route('user.shop') }}" class="theme-btn wow fadeInUp" data-wow-delay=".5s">view more books <i class="fa-solid fa-arrow-right-long"></i></a>
             </div>
-            <div class="row">
+            <div class="row g-4">
                 @foreach($topRatingBooks as $book)
-                <div class="col-xl-6 wow fadeInUp" data-wow-delay=".3s">
-                    <div class="top-ratting-box-items">
+                <div class="col-lg-6 wow fadeInUp" data-wow-delay=".3s">
+                    <div class="shop-box-items horizontal-card">
                         <div class="book-thumb">
                             <a href="{{ route('user.shop-details', $book) }}">
-                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('user/assets/img/top-book/01.png') }}" alt="{{ $book->title }}">
+                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('assets/user/images/top-book/01.png') }}" alt="{{ $book->title }}">
                             </a>
-                        </div>
-                        <div class="book-content">
-                            <div class="title-header">
-                                <div>
-                                    <h5>{{ optional($book->category)->name ?? 'Uncategorized' }}</h5>
-                                    <h3><a href="{{ route('user.shop-details', $book) }}">{{ $book->title }}</a></h3>
-                                </div>
-                                <ul class="shop-icon d-flex justify-content-center align-items-center">
-                                    <li>
-                                        @if(auth()->check() && isset($wishlist[$book->id]))
-                                            <a href="#" class="wishlist-toggle text-danger" data-id="{{ $book->id }}" data-action="remove" title="Remove from wishlist">
-                                                <i class="fas fa-heart"></i>
-                                            </a>
-                                        @else
-                                            <a href="#" class="wishlist-toggle" data-id="{{ $book->id }}" data-action="add" title="Add to wishlist">
-                                                <i class="far fa-heart"></i>
-                                            </a>
-                                        @endif
-                                    </li>
-                                    <li><a href="#"><img class="icon" src="{{ asset('user/assets/img/icon/shuffle.svg') }}" alt="svg-icon"></a></li>
-                                    <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
-                                </ul>
-                            </div>
-                            <span class="mt-10">${{ number_format($book->price, 2) }}</span>
-                            <ul class="author-post">
-                                <li class="authot-list">
-                                    <span class="thumb">
-                                        <img src="{{ asset('user/assets/img/testimonial/client-2.png') }}" alt="author">
-                                    </span>
-                                    <span class="content mt-10">{{ optional($book->author)->name ?? 'Unknown' }}</span>
+                            <ul class="shop-icon d-grid justify-content-center align-items-center">
+                                <li>
+                                    <livewire:user.add-to-wishlist :book="$book" :key="'top-rating-wishlist-'.$book->id" />
                                 </li>
+                                <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
                             </ul>
-                            <div class="shop-btn">
-                              
-                                <a href="{{ route('user.shop-details', $book) }}" class="theme-btn">Add To Cart</a>
+                        </div>
+                        <div class="shop-content">
+                            <div class="author-post">
+                                <span class="authot-list"><span class="content">{{ optional($book->author)->name ?? 'Author' }}</span></span>
+                            </div>
+                            <h3><a href="{{ route('user.shop-details', $book) }}">{{ Str::limit($book->title, 60) }}</a></h3>
+                            
+                            <div class="price-rating-row">
+                                <ul class="compact-price-list">
+                                    @if($book->activeDiscount)
+                                        <li class="new-price">${{ number_format($book->final_price, 2) }}</li>
+                                        <li class="old-price"><del class="text-muted">${{ number_format($book->price, 2) }}</del></li>
+                                    @else
+                                        <li>${{ number_format($book->price, 2) }}</li>
+                                    @endif
+                                </ul>
+                                {!! $book->single_star_rating_html !!}
+                            </div>
+                            <div class="shop-button mt-3">
+                                <livewire:user.add-to-cart :book="$book" :key="'top-rating-cart-'.$book->id" />
                             </div>
                         </div>
                     </div>
@@ -325,6 +307,7 @@
         </div>
     </div>
 </section>
+
 
 <!-- Top Selling Books -->
 <section class="shop-section section-padding fix">
@@ -342,43 +325,36 @@
                     <div class="shop-box-items style-2">
                         <div class="book-thumb center">
                             <a href="{{ route('user.shop-details', $book) }}">
-                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('user/assets/img/book/placeholder.png') }}" alt="{{ $book->title }}">
+                                <img src="{{ $book->cover_image ? asset('uploads/books/' . $book->cover_image) : asset('assets/user/images/book/placeholder.png') }}" alt="{{ $book->title }}">
                             </a>
                           
                             <ul class="shop-icon d-grid justify-content-center align-items-center">
                                 <li>
-                                    @if(auth()->check() && isset($wishlist[$book->id]))
-                                        <a href="#" class="wishlist-toggle text-danger" data-id="{{ $book->id }}" data-action="remove" title="Remove from wishlist">
-                                            <i class="fas fa-heart"></i>
-                                        </a>
-                                    @else
-                                        <a href="#" class="wishlist-toggle" data-id="{{ $book->id }}" data-action="add" title="Add to wishlist">
-                                            <i class="far fa-heart"></i>
-                                        </a>
-                                    @endif
+                                    <livewire:user.add-to-wishlist :book="$book" :key="'top-selling-wishlist-'.$book->id" />
                                 </li>
-                                <li><a href="#"><img class="icon" src="{{ asset('user/assets/img/icon/shuffle.svg') }}" alt="svg-icon"></a></li>
                                 <li><a href="{{ route('user.shop-details', $book) }}"><i class="far fa-eye"></i></a></li>
                             </ul>
                         </div>
                         <div class="shop-content">
-                            <h5>{{ optional($book->category)->name ?? 'Uncategorized' }}</h5>
+                            <div class="author-post">
+                                <span class="authot-list"><span class="content">{{ optional($book->author)->name ?? 'Author' }}</span></span>
+                            </div>
                             <h3><a href="{{ route('user.shop-details', $book) }}">{{ Str::limit($book->title, 40) }}</a></h3>
-                            <ul class="price-list">
-                                <li>${{ number_format($book->price, 2) }}</li>
-                            </ul>
-                            <ul class="author-post">
-                                <li class="authot-list">
-                                    <span class="thumb">
-                                        <img src="{{ asset('user/assets/img/testimonial/client-1.png') }}" alt="author">
-                                    </span>
-                                    <span class="content">{{ optional($book->author)->name ?? 'Unknown' }}</span>
-                                </li>
-                              
-                            </ul>
+                            
+                            <div class="price-rating-row">
+                                <ul class="compact-price-list">
+                                    @if($book->activeDiscount)
+                                        <li class="new-price">${{ number_format($book->final_price, 2) }}</li>
+                                        <li class="old-price"><del class="text-muted">${{ number_format($book->price, 2) }}</del></li>
+                                    @else
+                                        <li>${{ number_format($book->price, 2) }}</li>
+                                    @endif
+                                </ul>
+                                {!! $book->single_star_rating_html !!}
+                            </div>
                         </div>
                         <div class="shop-button">
-                            <a href="{{ route('user.shop-details', $book) }}" class="theme-btn">Add To Cart</a>
+                            <livewire:user.add-to-cart :book="$book" :key="'top-selling-cart-'.$book->id" />
                         </div>
                     </div>
                 </div>
@@ -393,111 +369,25 @@
     <div class="container">
         <div class="section-title text-center">
             <h2 class="mb-3 wow fadeInUp" data-wow-delay=".3s">Featured Author</h2>
-            <p class="wow fadeInUp" data-wow-delay=".5s">Interdum et malesuada fames ac ante ipsum primis in faucibus.<br> Donec at nulla nulla. Duis posuere ex lacus</p>
+            <p class="wow fadeInUp" data-wow-delay=".5s">Meet our curated selection of visionary writers and influential thought leaders.<br> Explore their deep catalogs of inspiring works and academic masterpieces.</p>
         </div>
-        <div class="array-button">
-            <button class="array-prev"><i class="fal fa-arrow-left"></i></button>
-            <button class="array-next"><i class="fal fa-arrow-right"></i></button>
-        </div>
-        <div class="swiper team-slider">
-            <div class="swiper-wrapper">
-                @foreach($featuredAuthors as $author)
-                <div class="swiper-slide">
-                    <div class="team-box-items">
-                        <div class="team-image">
-                            <div class="thumb">
-                                <img src="{{ asset('user/assets/img/team/01.jpg') }}" alt="{{ $author->name }}"> {{-- Placeholder --}}
-                            </div>
-                            <div class="shape-img">
-                                <img src="{{ asset('user/assets/img/team/shape-img.png') }}" alt="img">
-                            </div>
+        
+        <div class="row g-4 justify-content-center mt-4">
+            @foreach($featuredAuthors as $author)
+                <div class="col-xl-3 col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".3s">
+                    <a href="{{ route('user.team-details', $author) }}" class="featured-author-item text-center">
+                        <div class="author-img-circle">
+                            <img src="{{ filter_var($author->image, FILTER_VALIDATE_URL) ? $author->image : ($author->image ? asset('storage/' . $author->image) : 'https://ui-avatars.com/api/?name=' . urlencode($author->name) . '&background=ff7b6b&color=fff&size=512') }}" alt="{{ $author->name }}">
                         </div>
-                        <div class="team-content text-center">
-                            <h6><a href="{{ route('user.team-details', $author) }}">{{ $author->name }}</a></h6>
-                            <p>{{ $author->books_count }} Published Books</p>
-                        </div>
-                    </div>
+                        <h6 class="author-name-only">{{ $author->name }}</h6>
+                    </a>
                 </div>
-                @endforeach
-            </div>
+            @endforeach
         </div>
+
     </div>
 </section>
 
-<!-- Wishlist Functionality Script (Clean - No Alerts) -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-    
-    // Handle wishlist toggle clicks
-    document.querySelectorAll('.wishlist-toggle').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
-            const bookId = this.dataset.id;
-            const currentAction = this.dataset.action;
-            const icon = this.querySelector('i');
-            const isAuth = {{ auth()->check() ? 'true' : 'false' }};
-            
-            // Guest user handling
-            if (!isAuth) {
-                window.location.href = '{{ route('login') }}';
-                return;
-            }
-            
-            // Show loading state
-            const originalClass = icon.className;
-            icon.className = 'fas fa-spinner fa-spin';
-            
-            // Determine request details
-            const url = currentAction === 'add' 
-                ? `/wishlist/add/${bookId}` 
-                : `/wishlist/remove/${bookId}`;
-            const method = currentAction === 'add' ? 'POST' : 'DELETE';
-            
-            // Send request
-            fetch(url, {
-                method: method,
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json'
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Update UI state silently
-                    if (currentAction === 'add') {
-                        icon.className = 'fas fa-heart';
-                        this.dataset.action = 'remove';
-                        this.classList.add('text-danger');
-                    } else {
-                        icon.className = 'far fa-heart';
-                        this.dataset.action = 'add';
-                        this.classList.remove('text-danger');
-                    }
-                } else {
-                    // Revert icon on failure
-                    icon.className = originalClass;
-                    console.error('Wishlist update failed:', data.message);
-                }
-            })
-            .catch(error => {
-                console.error('Wishlist error:', error);
-                icon.className = originalClass;
-            });
-        });
-    });
-});
-</script>
 
-<style>
-    /* Smooth wishlist icon transitions */
-    .wishlist-toggle i {
-        transition: all 0.3s ease;
-        font-size: 1.2rem;
-    }
-    .wishlist-toggle:hover i {
-        transform: scale(1.2);
-    }
-</style>
+
 @endsection

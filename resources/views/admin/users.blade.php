@@ -12,27 +12,22 @@
         </button>
     </div>
 
-    {{-- FILTERS --}}
-    <div class="row mb-3">
-        <div class="col-md-4">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="searchUsers"
-                    placeholder="Search by name, email, phone..."
-                >
+    <div style="padding: 0 2rem;">
+        {{-- FILTERS --}}
+        <div class="row mb-4 g-3">
+            <div class="col-md-5 col-lg-4">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="searchUsers"
+                        placeholder="Search by name, email, phone..."
+                    >
+                </div>
             </div>
         </div>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
 
     <div class="table-responsive">
         <table class="table table-hover">
@@ -133,17 +128,6 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <!-- Validation Errors -->
-                @if ($errors->any())
-                    <div class="alert alert-danger mb-3">
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
                 <input type="text" id="display-name" class="form-control mb-2" placeholder="Name" required>
                 <input type="email" id="display-email" class="form-control mb-2" placeholder="Email" required>
                 <input type="text" id="display-phone" class="form-control mb-2" placeholder="Phone">

@@ -30,9 +30,6 @@
         <a href="{{ route('admin.reviews.index') }}" class="menu-item {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" data-page="reviews">
             <i class="fas fa-star"></i> Reviews & Ratings
         </a>
-        <a href="{{ route('admin.settings.index') }}" class="menu-item {{ request()->routeIs('admin.settings') ? 'active' : '' }}" data-page="settings">
-            <i class="fas fa-cog"></i> System Settings
-        </a>
 
         <form method="POST" action="{{ route('logout') }}" style="margin: 0; padding: 0;">
             @csrf

@@ -1,4 +1,3 @@
-<!-- resources/views/admin/settings.blade.php -->
 @extends('layouts.admin')
 @section('title', 'System Settings')
 @section('page-title', 'System Settings')

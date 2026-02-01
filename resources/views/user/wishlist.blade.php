@@ -2,9 +2,6 @@
 
 @section('content')
 
-<!-- Make sure your layout (layouts/user.blade.php) has: -->
-{{-- <meta name="csrf-token" content="{{ csrf_token() }}"> --}}
-
 <!-- Cursor follower -->
 <div class="cursor-follower"></div>
 
@@ -15,10 +12,10 @@
 
 <!-- Breadcrumb Section Start -->
 <div class="breadcrumb-wrapper bg-cover section-padding"
-    style="background-image: url({{ asset('user/assets/img/hero/breadcrumb-bg.jpg') }});">
+    style="background-image: url({{ asset('assets/user/images/hero/breadcrumb-bg.jpg') }});">
     <div class="container">
         <div class="page-heading">
-            <h1>Wishlist</h1>
+            <h1>My Wishlist</h1>
             <div class="page-header">
                 <ul class="breadcrumb-items wow fadeInUp" data-wow-delay=".3s">
                     <li><a href="{{ route('user.home') }}">Home</a></li>
@@ -31,128 +28,120 @@
 </div>
 
 <!-- Wishlist Section Start -->
-<div class="cart-section section-padding pb-0">
+<div class="wishlist-section section-padding">
     <div class="container">
-        <div class="main-cart-wrapper">
-            <div class="row">
-                <div class="col-12">
-                    
-                    {{-- Success Alert --}}
-                    @if(session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            {{ session('success') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    @endif
-
-                    @if($wishlist->count() > 0) {{-- ✅ Fixed variable name --}}
-                        <div class="table-responsive">
-                            <table class="table">
-                                <thead>
-                                    <tr>
-                                        <th>Product</th>
-                                        <th>Price</th>
-                                        <th>Stock</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($wishlist as $item) {{-- ✅ --}}
-                                        @if($item->book)
-                                            <tr>
-                                                <td>
-                                                    <span class="d-flex gap-5 align-items-center">
-                                                        <a href="#" class="remove-from-wishlist" data-id="{{ $item->id }}" title="Remove from wishlist">
-                                                            <img src="{{ asset('user/assets/img/icon/icon-9.svg') }}" alt="Remove">
-                                                        </a>
-                                                        <span class="cart">
-                                                            @php
-                                                                $coverImage = $item->book->cover_image;
-                                                                $imagePath = asset('user/assets/img/book/placeholder.png');
-                                                                
-                                                                if ($coverImage) {
-                                                                    if (file_exists(public_path('storage/' . $coverImage))) {
-                                                                        $imagePath = asset('storage/' . $coverImage);
-                                                                    } 
-                                                                    elseif (file_exists(public_path('uploads/books/' . $coverImage))) {
-                                                                        $imagePath = asset('uploads/books/' . $coverImage);
-                                                                    } 
-                                                                    elseif (file_exists(public_path('storage/books/' . $coverImage))) {
-                                                                        $imagePath = asset('storage/books/' . $coverImage);
-                                                                    }
-                                                                    elseif (file_exists(public_path($coverImage))) {
-                                                                        $imagePath = asset($coverImage);
-                                                                    }
-                                                                }
-                                                            @endphp
-                                                            <img 
-                                                                src="{{ $imagePath }}" 
-                                                                alt="{{ $item->book->title }}" 
-                                                                width="60"
-                                                                onerror="this.onerror=null; this.src='{{ asset('user/assets/img/book/placeholder.png') }}'">
-                                                        </span>
-                                                        <span class="cart-title">
-                                                            <a href="{{ route('user.shop-details', $item->book->id) }}">
-                                                                {{ $item->book->title }}
-                                                            </a>
-                                                        </span>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <span class="cart-price">${{ number_format($item->book->price, 2) }}</span>
-                                                </td>
-                                                <td>
-                                                    @if($item->book->stock > 0)
-                                                        <span class="stock-title">In Stock</span>
-                                                    @else
-                                                        <span class="stock-title-two">Out Of Stock</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    <a href="{{ route('user.shop-details', $item->book->id) }}" class="theme-btn style-2 btn-sm">
-                                                        View Details
-                                                    </a>
-                                                    <form action="{{ route('user.cart.add', $item->book->id) }}" method="POST" class="d-inline mt-2">
-                                                        @csrf
-                                                        <button type="submit" class="theme-btn btn-sm mt-1">
-                                                            Add to Cart
-                                                        </button>
-                                                    </form>
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <div class="text-center py-5">
-                            <div class="mb-4">
-                                <i class="fas fa-heart fa-4x text-muted"></i>
-                            </div>
-                            <h4>Your wishlist is empty.</h4>
-                            <p>Add your favorite books to keep track of them!</p>
-                            <a href="{{ route('user.shop') }}" class="theme-btn mt-3">
-                                <i class="fas fa-book-reader me-1"></i> Start Shopping
-                            </a>
-                        </div>
-                    @endif
+        <div class="wishlist-wrapper">
+            {{-- Success Alert --}}
+            @if(session('success'))
+                <div class="alert alert-success alert-dismissible fade show mb-5" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
-            </div>
+            @endif
+
+            @if($wishlist->count() > 0)
+                <div class="row g-4">
+                    @foreach($wishlist as $item)
+                        @if($item->book)
+                            <div class="col-xl-4 col-lg-4 col-md-6">
+                                <div class="wishlist-card shadow-sm h-100 position-relative">
+                                    <a href="#" class="remove-btn position-absolute top-0 end-0 m-2 remove-from-wishlist" 
+                                       data-id="{{ $item->book_id }}" title="Remove from wishlist">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                    
+                                    <div class="wishlist-thumb">
+                                        @php
+                                            $coverImage = $item->book->cover_image;
+                                            $imagePath = asset('assets/user/images/book/placeholder.png');
+                                            
+                                            if ($coverImage) {
+                                                if (file_exists(public_path('storage/' . $coverImage))) {
+                                                    $imagePath = asset('storage/' . $coverImage);
+                                                } 
+                                                elseif (file_exists(public_path('uploads/books/' . $coverImage))) {
+                                                    $imagePath = asset('uploads/books/' . $coverImage);
+                                                } 
+                                            }
+                                        @endphp
+                                        <a href="{{ route('user.shop-details', $item->book->id) }}">
+                                            <img src="{{ $imagePath }}" alt="{{ $item->book->title }}" 
+                                                 onerror="this.onerror=null; this.src='{{ asset('assets/user/images/book/placeholder.png') }}'">
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="wishlist-content p-3 mt-2">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h6 class="book-title text-truncate mb-0" style="max-width: 100%;">
+                                                <a href="{{ route('user.shop-details', $item->book->id) }}">{{ $item->book->title }}</a>
+                                            </h6>
+                                        </div>
+                                        
+                                        <div class="price-stock d-flex justify-content-between align-items-center mb-3">
+                                            <span class="price fw-bold">${{ number_format($item->book->price, 2) }}</span>
+                                            @if($item->book->stock_quantity > 0)
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2">In Stock</span>
+                                            @else
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2">Out Stock</span>
+                                            @endif
+                                        </div>
+                                        
+                                        <div class="actions d-grid gap-2">
+                                            <a href="{{ route('user.shop-details', $item->book->id) }}" class="theme-btn btn-sm style-2 text-center">
+                                                Details
+                                            </a>
+                                            
+                                            @auth
+                                                <form action="{{ route('user.cart.add', $item->book->id) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="theme-btn btn-sm w-100 {{ $item->book->stock_quantity <= 0 ? 'bg-secondary disabled' : '' }}" {{ $item->book->stock_quantity <= 0 ? 'disabled' : '' }}>
+                                                        <i class="fas fa-shopping-cart me-1"></i> Add to Cart
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <a href="{{ route('login') }}?redirect={{ urlencode(url()->current()) }}" class="theme-btn btn-sm text-center {{ $item->book->stock_quantity <= 0 ? 'bg-secondary disabled' : '' }}">
+                                                    Add to Cart
+                                                </a>
+                                            @endauth
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+
+                <!-- Pagination -->
+                @if($wishlist->hasPages())
+                    <div class="pagination-area d-flex justify-content-center mt-5">
+                        {{ $wishlist->links('pagination::bootstrap-5') }}
+                    </div>
+                @endif
+            @else
+                <div class="empty-wishlist text-center py-5 bg-light rounded shadow-sm">
+                    <div class="mb-4">
+                        <i class="fas fa-heart fa-4x text-muted opacity-25"></i>
+                    </div>
+                    <h4 class="fw-bold">Your Wishlist is Dreaming...</h4>
+                    <p class="text-muted mb-4">It looks like you haven't added any books yet to your wishlist collection.</p>
+                    <a href="{{ route('user.shop') }}" class="theme-btn">
+                        <i class="fas fa-search me-1"></i> Discover New Books
+                    </a>
+                </div>
+            @endif
         </div>
     </div>
 </div>
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/wishlist.css') }}">
+@endpush
 
 <!-- SweetAlert2 JS -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        if (!csrfToken) {
-            console.error('CSRF token missing! Check your layout.');
-            return;
-        }
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
         document.querySelectorAll('.remove-from-wishlist').forEach(button => {
             button.addEventListener('click', function(e) {
@@ -160,24 +149,17 @@
                 const wishlistId = this.getAttribute('data-id');
 
                 Swal.fire({
-                    title: 'Are you sure?',
-                    text: "You won't be able to revert this!",
-                    icon: 'warning',
+                    title: 'Remove Book?',
+                    text: "Shall we remove this book from your wishlist?",
+                    icon: 'question',
                     showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, remove it!',
-                    cancelButtonText: 'Cancel'
+                    confirmButtonColor: '#ff7c6b',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, remove',
+                    cancelButtonText: 'Keep it',
+                    borderRadius: '20px'
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        Swal.fire({
-                            title: 'Removing...',
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            }
-                        });
-
                         fetch(`/wishlist/remove/${wishlistId}`, {
                             method: 'DELETE',
                             headers: {
@@ -186,36 +168,20 @@
                                 'Content-Type': 'application/json'
                             }
                         })
-                        .then(response => {
-                            // If response is not OK, try to parse JSON anyway, or reject
-                            if (response.ok) {
-                                return response.json();
-                            } else {
-                                return response.json().catch(() => {
-                                    throw new Error(`HTTP ${response.status}`);
-                                });
-                            }
-                        })
+                        .then(response => response.json())
                         .then(data => {
                             if (data && data.success) {
-                                Swal.fire(
-                                    'Removed!',
-                                    'The book has been removed from your wishlist.',
-                                    'success'
-                                ).then(() => {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Removed!',
+                                    text: 'The book was removed from your collection.',
+                                    timer: 2000,
+                                    showConfirmButton: false,
+                                    borderRadius: '20px'
+                                }).then(() => {
                                     location.reload();
                                 });
-                            } else {
-                                throw new Error('Server returned success=false');
                             }
-                        })
-                        .catch(error => {
-                            console.error('Wishlist removal error:', error);
-                            Swal.fire(
-                                'Error!',
-                                'Failed to remove the book. Please try again.',
-                                'error'
-                            );
                         });
                     }
                 });
@@ -223,34 +189,5 @@
         });
     });
 </script>
-
-<style>
-    .stock-title {
-        color: #28a745;
-        font-weight: 600;
-    }
-    
-    .stock-title-two {
-        color: #dc3545;
-        font-weight: 600;
-    }
-    
-    .cart-title a {
-        text-decoration: none;
-        color: #333;
-        font-weight: 600;
-    }
-    
-    .cart-title a:hover {
-        color: #007bff;
-    }
-    
-    .cart img {
-        border-radius: 4px;
-        object-fit: cover;
-        height: 60px;
-        width: 60px;
-    }
-</style>
 
 @endsection

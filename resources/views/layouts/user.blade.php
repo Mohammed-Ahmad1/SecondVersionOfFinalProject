@@ -13,21 +13,23 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('user/assets/img/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/user/images/favicon.png') }}">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ asset('user/assets/css/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/animate.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/magnific-popup.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/meanmenu.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/swiper-bundle.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/nice-select.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/icomoon.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/main.css') }}">
-    <link rel="stylesheet" href="{{ asset('user/assets/css/color.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/all.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/animate.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/magnific-popup.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/meanmenu.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/swiper-bundle.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/nice-select.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/icomoon.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/main.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/color.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/user/css/pagination-style.css') }}">
 
     @stack('styles')
+    @livewireStyles
 </head>
 <body>
 
@@ -46,19 +48,19 @@
     @include('user.footer')
 
     <!-- Scripts -->
-    <script src="{{ asset('user/assets/js/jquery-3.7.1.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/viewport.jquery.js') }}"></script>
-    <script src="{{ asset('user/assets/js/bootstrap.bundle.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/jquery.nice-select.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/jquery.waypoints.js') }}"></script>
-    <script src="{{ asset('user/assets/js/jquery.counterup.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/swiper-bundle.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/jquery.meanmenu.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/jquery.magnific-popup.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/wow.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/gsap.min.js') }}"></script>
-    <script src="{{ asset('user/assets/js/main.js') }}"></script>
-
+    <script src="{{ asset('assets/user/js/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/viewport.jquery.js') }}"></script>
+    <script src="{{ asset('assets/user/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/jquery.nice-select.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/jquery.waypoints.js') }}"></script>
+    <script src="{{ asset('assets/user/js/jquery.counterup.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/swiper-bundle.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/jquery.meanmenu.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/jquery.magnific-popup.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/wow.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/gsap.min.js') }}"></script>
+    <script src="{{ asset('assets/user/js/main.js') }}"></script>
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

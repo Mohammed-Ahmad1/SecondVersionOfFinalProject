@@ -8,10 +8,7 @@
 
        <!-- Breadcumb Section Start -->
     <div class="breadcrumb-wrapper bg-cover section-padding"
-        style="background-image: url('{{ asset('user/assets/img/hero/breadcrumb-bg.jpg') }}');">
-
-        
-
+        style="background-image: url('{{ asset('assets/user/images/hero/breadcrumb-bg.jpg') }}');">
         
         <div class="container">
             <div class="page-heading">
@@ -117,7 +114,7 @@
                                 </div>
                             </div>
                             <div class="video-image">
-                                <img src="{{ asset('user/assets/img/contact.jpg') }}" alt="img">
+                                <img src="{{ asset('assets/user/images/contact.jpg') }}" alt="img">
 
                                 <div class="video-box">
                                     <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn ripple video-popup">

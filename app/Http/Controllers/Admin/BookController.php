@@ -17,7 +17,8 @@ class BookController extends Controller
         $books = Book::with(['author', 'category', 'activeDiscount'])
             ->orderBy('id', 'asc')
             ->simplePaginate(5);
-        return view('admin.books', compact('books'));
+        $categories = Category::all();
+        return view('admin.books', compact('books', 'categories'));
     }
 
     public function create()
@@ -34,7 +35,7 @@ class BookController extends Controller
             'isbn' => 'required|string|unique:books,isbn',
             'author_id' => 'required|exists:authors,id',
             'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:999999.99',
             'stock_quantity' => 'required|integer|min:0',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'description' => 'nullable|string',
@@ -73,7 +74,7 @@ class BookController extends Controller
             'isbn' => 'required|string|unique:books,isbn,' . $book->id,
             'author_id' => 'required|exists:authors,id',
             'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:999999.99',
             'stock_quantity' => 'required|integer|min:0',
             'status' => 'required|in:Active,Inactive',
             'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -124,7 +125,7 @@ public function storeDiscount(Request $request, Book $book)
                 }
             },
         ],
-        'valid_until' => 'nullable|date|after:now',
+        'valid_until' => 'nullable|date|after_or_equal:today',
     ]);
 
     DB::transaction(function () use ($request, $book) {

@@ -11,7 +11,7 @@ class AuthorListController extends Controller
     {
         $authors = Author::withCount('books')
             ->orderBy('books_count', 'desc')
-            ->paginate(12);
+            ->paginate(8);
 
         return view('user.author-list', compact('authors'));
     }

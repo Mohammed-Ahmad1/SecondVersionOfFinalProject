@@ -17,7 +17,8 @@ class CategoryController extends Controller
 
     public function create()
     {
-        return view('admin.categories-create');
+        $parentCategories = Category::whereNull('parent_id')->get();
+        return view('admin.categories-create', compact('parentCategories'));
     }
 
     public function store(Request $request)
@@ -25,11 +26,13 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
+            'parent_id' => 'nullable|exists:categories,id',
         ]);
 
         Category::create([
             'name' => $request->name,
             'description' => $request->description,
+            'parent_id' => $request->parent_id,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category created successfully!');
@@ -37,7 +40,12 @@ class CategoryController extends Controller
 
     public function edit(Category $category)
     {
-        return view('admin.categories-edit', compact('category'));
+        // Get all parent categories except this one and its children
+        $parentCategories = Category::whereNull('parent_id')
+            ->where('id', '!=', $category->id)
+            ->get();
+        
+        return view('admin.categories-edit', compact('category', 'parentCategories'));
     }
 
     public function update(Request $request, Category $category)
@@ -45,11 +53,18 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
             'description' => 'nullable|string',
+            'parent_id' => 'nullable|exists:categories,id|not_in:' . $category->id,
         ]);
+
+        // Prevent circular reference
+        if ($request->parent_id && $category->children()->where('id', $request->parent_id)->exists()) {
+            return redirect()->back()->with('error', 'Cannot set a subcategory as parent!');
+        }
 
         $category->update([
             'name' => $request->name,
             'description' => $request->description,
+            'parent_id' => $request->parent_id,
         ]);
 
         return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully!');
@@ -59,6 +74,10 @@ class CategoryController extends Controller
     {
         if ($category->books()->count() > 0) {
             return redirect()->route('admin.categories.index')->with('error', 'Cannot delete category with associated books!');
+        }
+
+        if ($category->children()->count() > 0) {
+            return redirect()->route('admin.categories.index')->with('error', 'Cannot delete category that has subcategories! Please delete or reassing subcategories first.');
         }
 
         $category->delete();

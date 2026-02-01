@@ -8,37 +8,32 @@
         <h5 class="mb-0"><i class="fas fa-star me-2"></i> Reviews Management</h5>
     </div>
     
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+    <div style="padding: 0 2rem;">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
+                <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-    <!-- Filters -->
-    <form method="GET" action="{{ route('admin.reviews.index') }}" class="row mb-3">
-        <div class="col-md-3">
-            <select class="form-select" name="approval_status">
-                <option value="">All Approval Status</option>
-                <option value="approved" {{ request('approval_status') == 'approved' ? 'selected' : '' }}>Approved</option>
-                <option value="pending" {{ request('approval_status') == 'pending' ? 'selected' : '' }}>Pending</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select class="form-select" name="rating">
-                <option value="">All Ratings</option>
-                <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>5 Stars</option>
-                <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>4 Stars</option>
-                <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>3 Stars</option>
-                <option value="2" {{ request('rating') == '2' ? 'selected' : '' }}>2 Stars</option>
-                <option value="1" {{ request('rating') == '1' ? 'selected' : '' }}>1 Star</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="{{ route('admin.reviews.index') }}" class="btn btn-secondary">Reset</a>
-        </div>
-    </form>
+        <!-- Filters -->
+        <form method="GET" action="{{ route('admin.reviews.index') }}" class="row mb-4 g-3">
+            <div class="col-md-3">
+                <select class="form-select" name="rating">
+                    <option value="">All Ratings</option>
+                    <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>5 Stars</option>
+                    <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>4 Stars</option>
+                    <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>3 Stars</option>
+                    <option value="2" {{ request('rating') == '2' ? 'selected' : '' }}>2 Stars</option>
+                    <option value="1" {{ request('rating') == '1' ? 'selected' : '' }}>1 Star</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ route('admin.reviews.index') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-hover">
@@ -49,7 +44,6 @@
                     <th>Rating</th>
                     <th>Comment</th>
                     <th>Date</th>
-                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -61,36 +55,17 @@
                     <td>{!! $review->rating_stars !!}</td>
                     <td>{{ Str::limit($review->comment, 50) }}</td>
                     <td>{{ $review->created_at->format('Y-m-d H:i') }}</td>
-                    <td><span class="badge {{ $review->approval_status_badge_class }}">{{ $review->approval_status_label }}</span></td>
                     <td>
-                        <a href="{{ route('admin.reviews.show', $review) }}" class="btn btn-sm btn-info action-btn">
-                            <i class="fas fa-eye"></i>
+                        <a href="{{ route('admin.reviews.show', $review) }}" class="btn btn-sm btn-info text-white me-2">
+                            <i class="fas fa-eye"></i> View
                         </a>
-                        <a href="{{ route('admin.reviews.edit', $review) }}" class="btn btn-sm btn-warning action-btn">
-                            <i class="fas fa-edit"></i>
-                        </a>
-                        <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" style="display: inline;">
+                        <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" class="d-inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger action-btn" onclick="return confirm('Are you sure you want to delete this review?')">
-                                <i class="fas fa-trash"></i>
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this review?')">
+                                <i class="fas fa-trash"></i> Delete
                             </button>
                         </form>
-                        @if(!$review->is_approved)
-                            <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" style="display: inline;">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-success action-btn">
-                                    <i class="fas fa-check"></i>
-                                </button>
-                            </form>
-                        @else
-                            <form action="{{ route('admin.reviews.reject', $review) }}" method="POST" style="display: inline;">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-danger action-btn">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            </form>
-                        @endif
                     </td>
                 </tr>
                 @empty

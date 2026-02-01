@@ -6,14 +6,14 @@
 
 <title>@yield('title', 'Readify - Books Library eCommerce Store')</title>
 
-<link rel="shortcut icon" href="{{ asset('user/assets/img/favicon.png') }}">
+<link rel="shortcut icon" href="{{ asset('assets/user/images/favicon.png') }}">
 
-<link rel="stylesheet" href="{{ asset('user/assets/css/bootstrap.min.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/all.min.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/animate.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/magnific-popup.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/meanmenu.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/swiper-bundle.min.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/nice-select.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/icomoon.css') }}">
-<link rel="stylesheet" href="{{ asset('user/assets/css/main.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/all.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/animate.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/magnific-popup.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/meanmenu.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/swiper-bundle.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/nice-select.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/icomoon.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/user/css/main.css') }}">

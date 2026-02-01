@@ -6,7 +6,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #ff7b6b 0%, #e86558 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -27,7 +27,7 @@ body {
 
 .auth-left {
     flex: 1;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #ff7b6b 0%, #e86558 100%);
     padding: 60px 40px;
     color: white;
     display: flex;
@@ -141,15 +141,15 @@ body {
 
 .form-control:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: #ff7b6b;
     background: white;
-    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 4px rgba(255, 123, 107, 0.1);
 }
 
 .btn-primary-custom {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #ff7b6b 0%, #e86558 100%);
     border: none;
     border-radius: 10px;
     color: white;
@@ -162,7 +162,7 @@ body {
 
 .btn-primary-custom:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 10px 25px rgba(255, 123, 107, 0.4);
 }
 
 .btn-primary-custom:active {
@@ -177,7 +177,7 @@ body {
 }
 
 .toggle-form a {
-    color: #667eea;
+    color: #ff7b6b;
     text-decoration: none;
     font-weight: 600;
     cursor: pointer;
@@ -185,7 +185,7 @@ body {
 }
 
 .toggle-form a:hover {
-    color: #764ba2;
+    color: #e86558;
     text-decoration: underline;
 }
 

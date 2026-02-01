@@ -12,63 +12,77 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // Featured Books: First 5 active books (ordered by created_at or ID)
-        $featuredBooks = Book::with('author', 'category')
+        // 1. Featured Books: Highest rated or editor's choice (currently latest active)
+        $featuredBooks = Book::with(['author', 'category', 'activeDiscount'])
             ->where('status', 'Active')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
+            ->withAvg(['reviews' => fn($q) => $q->where('is_approved', true)], 'rating')
+            ->latest()
+            ->take(8)
             ->get();
 
-        // Top Categories: By number of active books
-        $topCategories = Category::withCount([
-            'books' => fn($query) => $query->where('status', 'Active')
-        ])
-            ->orderByDesc('books_count')
-            ->take(5)
+        // 2. Top Categories Book: Parent categories only
+        $topCategories = Category::whereNull('parent_id')
+            ->where('name', '!=', 'Education & Learning')
+            ->with(['children.books' => function($q) {
+                $q->where('status', 'Active');
+            }, 'books' => function($q) {
+                $q->where('status', 'Active');
+            }])
+            ->get()
+            ->sortByDesc(function($category) {
+                return $category->total_books_count;
+            })
+            ->take(4);
+
+        // 3. Top Selling Books: Based on actual order items
+        $topSellingBooks = Book::with(['author', 'category', 'activeDiscount'])
+            ->where('status', 'Active')
+            ->withCount('orderItems')
+            ->withAvg(['reviews' => fn($q) => $q->where('is_approved', true)], 'rating')
+            ->orderBy('order_items_count', 'desc')
+            ->take(8)
             ->get();
 
-        // Top Selling Books: Based on total quantity sold
-        $topSellingBookIds = DB::table('order_items')
-            ->join('books', 'order_items.product_id', '=', 'books.id')
-            ->where('books.status', 'Active')
-            ->select('books.id')
-            ->groupBy('books.id')
-            ->orderByRaw('SUM(order_items.quantity) DESC')
-            ->limit(6)
-            ->pluck('id');
-
-        $topSellingBooks = collect();
-        if ($topSellingBookIds->isNotEmpty()) {
-            $topSellingBooks = Book::with('author', 'category')
-                ->whereIn('id', $topSellingBookIds)
-                ->get()
-                ->sortBy(function ($book) use ($topSellingBookIds) {
-                    return $topSellingBookIds->search($book->id);
-                })
-                ->values(); // Re-index to preserve order
-        }
-
-        // Fallback: If no sales, use latest active books
-        if ($topSellingBooks->isEmpty()) {
-            $topSellingBooks = Book::with('author', 'category')
-                ->where('status', 'Active')
-                ->orderBy('created_at', 'desc')
-                ->take(6)
-                ->get();
-        }
-
-        // Featured Authors: Most published active books
-        $featuredAuthors = Author::withCount([
-            'books' => fn($query) => $query->where('status', 'Active')
-        ])
-            ->orderByDesc('books_count')
+        // 4. Top Rating Books: Based on average rating from reviews
+        $topRatingBooks = Book::with(['author', 'category', 'activeDiscount'])
+            ->where('status', 'Active')
+            ->withAvg(['reviews' => fn($q) => $q->where('is_approved', true)], 'rating')
+            ->orderBy('reviews_avg_rating', 'desc')
             ->take(6)
             ->get();
 
-        $readitTopBooks = $topSellingBooks->take(4);
-        $topRatingBooks = $topSellingBooks->take(6);
+        // 5. Readit Top Books: A mix of high sales and ratings
+        $readitTopBooks = Book::with(['author', 'category', 'activeDiscount'])
+            ->where('status', 'Active')
+            ->withCount('orderItems')
+            ->withAvg(['reviews' => fn($q) => $q->where('is_approved', true)], 'rating')
+            ->orderBy('order_items_count', 'desc')
+            ->orderBy('reviews_avg_rating', 'desc')
+            ->take(4)
+            ->get();
 
+        $featuredAuthors = Author::withCount('books')
+            ->orderBy('books_count', 'desc')
+            ->take(4)
+            ->get();
+
+        // 7. Latest Approved Reviews (Testimonials)
+        $latestReviews = \App\Models\Review::with(['user', 'book'])
+            ->where('is_approved', true)
+            ->latest()
+            ->take(6)
+            ->get();
+
+        // News (placeholder or real)
         $news = [];
+
+        // Wishlist IDs for the current user
+        $wishlist = [];
+        if (auth()->check()) {
+            $wishlist = \App\Models\Wishlist::where('user_id', auth()->id())
+                ->pluck('book_id', 'book_id')
+                ->toArray();
+        }
 
         return view('user.index', compact(
             'featuredBooks',
@@ -77,7 +91,9 @@ class HomeController extends Controller
             'topRatingBooks',
             'topSellingBooks',
             'featuredAuthors',
-            'news'
+            'news',
+            'latestReviews',
+            'wishlist'
         ));
     }
 }

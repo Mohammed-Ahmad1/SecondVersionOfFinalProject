@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     
     <!-- Your Custom CSS -->
-    <link href="{{ asset('assets/css/admin.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/admin/css/admin.css') }}" rel="stylesheet">
     
     @stack('styles')
 </head>
@@ -44,6 +44,46 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     
+    <!-- SweetAlert2 Session Messages -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            @if(session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: "{{ session('success') }}",
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+            @endif
+
+            @if(session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: "{{ session('error') }}",
+                    timer: 5000,
+                    showConfirmButton: true
+                });
+            @endif
+
+            @if($errors->any())
+                let errorHtml = '<ul class="text-start">';
+                @foreach($errors->all() as $error)
+                    errorHtml += '<li>{{ $error }}</li>';
+                @endforeach
+                errorHtml += '</ul>';
+
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Errors',
+                    html: errorHtml,
+                    showConfirmButton: true
+                });
+            @endif
+        });
+    </script>
+
     @stack('scripts')
 
     <!-- SweetAlert2 -->

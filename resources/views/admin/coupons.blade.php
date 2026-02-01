@@ -11,34 +11,29 @@
         </a>
     </div>
     
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert" id="success-alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    <!-- Filters -->
-    <form method="GET" action="{{ route('admin.coupons.index') }}" class="row mb-3">
-        <div class="col-md-3">
-            <select class="form-select" name="status">
-                <option value="">All Status</option>
-                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
-                <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <select class="form-select" name="expiration">
-                <option value="">All Expiration</option>
-                <option value="active" {{ request('expiration') == 'active' ? 'selected' : '' }}>Active</option>
-                <option value="expired" {{ request('expiration') == 'expired' ? 'selected' : '' }}>Expired</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-primary">Filter</button>
-            <a href="{{ route('admin.coupons.index') }}" class="btn btn-secondary">Reset</a>
-        </div>
-    </form>
+    <div style="padding: 0 2rem;">
+        <!-- Filters -->
+        <form method="GET" action="{{ route('admin.coupons.index') }}" class="row mb-4 g-3">
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="expiration">
+                    <option value="">All Expiration</option>
+                    <option value="active" {{ request('expiration') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="expired" {{ request('expiration') == 'expired' ? 'selected' : '' }}>Expired</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ route('admin.coupons.index') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-hover">
@@ -73,7 +68,7 @@
                         <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" style="display: inline;">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger action-btn" onclick="return confirm('Are you sure you want to delete this coupon?')">
+                            <button type="submit" class="btn btn-sm btn-danger action-btn delete-coupon-btn" data-coupon-code="{{ $coupon->code }}">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
@@ -94,19 +89,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
-<script>
-// Auto-dismiss success alert after 3 seconds
-document.addEventListener('DOMContentLoaded', function() {
-    const successAlert = document.getElementById('success-alert');
-    if (successAlert) {
-        setTimeout(() => {
-            successAlert.classList.remove('show');
-            successAlert.classList.add('fade');
-            setTimeout(() => successAlert.remove(), 150);
-        }, 3000);
-    }
-});
-</script>
+<script src="{{ asset('assets/js/coupons.js') }}"></script>
 @endpush

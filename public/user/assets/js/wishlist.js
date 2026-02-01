@@ -37,13 +37,49 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success) {
                     // Toggle icon and action
                     if (action === 'add') {
-                        icon.className = 'fas fa-heart';
-                        this.setAttribute('data-action', 'remove');
-                        this.classList.add('text-danger');
+                        // Update ALL buttons for this book
+                        document.querySelectorAll(`.wishlist-toggle[data-id="${bookId}"]`).forEach(btn => {
+                            const btnIcon = btn.querySelector('i');
+                            btnIcon.className = 'fas fa-heart';
+                            btn.setAttribute('data-action', 'remove');
+                            btn.classList.add('text-danger');
+                        });
+                        
+                        // Update count
+                        const countBadge = document.getElementById('wishlist-count');
+                        if (countBadge) {
+                            let count = parseInt(countBadge.innerText) || 0;
+                            count++;
+                            countBadge.innerText = count;
+                            countBadge.style.display = 'flex'; // Ensure it's visible
+                        } else {
+                             // Create if doesn't exist
+                             const wrapper = document.getElementById('wishlist-link');
+                             if(wrapper) {
+                                let span = document.createElement('span');
+                                span.id = 'wishlist-count';
+                                span.className = 'number';
+                                span.innerText = '1';
+                                wrapper.appendChild(span);
+                             }
+                        }
                     } else {
-                        icon.className = 'far fa-heart';
-                        this.setAttribute('data-action', 'add');
-                        this.classList.remove('text-danger');
+                        // Update ALL buttons for this book
+                        document.querySelectorAll(`.wishlist-toggle[data-id="${bookId}"]`).forEach(btn => {
+                            const btnIcon = btn.querySelector('i');
+                            btnIcon.className = 'far fa-heart';
+                            btn.setAttribute('data-action', 'add');
+                            btn.classList.remove('text-danger');
+                        });
+                        
+                        // Update count
+                        const countBadge = document.getElementById('wishlist-count');
+                        if (countBadge) {
+                            let count = parseInt(countBadge.innerText) || 0;
+                            if (count > 0) count--;
+                            countBadge.innerText = count;
+                            if (count === 0) countBadge.style.display = 'none';
+                        }
                     }
                 }
             })

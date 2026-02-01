@@ -42,7 +42,6 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'User created successfully');
     }
 
-    // Add these methods to your UserController
 
 public function edit(User $user)
 {
@@ -76,14 +75,14 @@ public function update(Request $request, User $user)
 
 public function destroy(User $user)
 {
-    $user->delete(); // Soft delete due to softDeletes() in model
-    return redirect()->route('admin.users.index')->with('success', 'User blocked successfully');
+    $user->delete();
+    return redirect()->route('admin.users.index')->with('success', 'User deleted successfully');
 }
 
 
 public function restore(User $user)
 {
-    $user->restore(); // Restore soft deleted user
+    $user->restore(); 
     return redirect()->route('admin.users.index')->with('success', 'User restored successfully');
 }
 }

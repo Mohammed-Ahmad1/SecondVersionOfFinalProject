@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-   
 
     public function login(Request $request)
     {
@@ -21,9 +20,9 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
+            $user = Auth::user();
 
-            // 🔥 Check if user is admin by email
-            if ($request->email === 'admin@example.com') {
+            if ($user->isAdmin()) {
                 return response()->json([
                     'success' => true,
                     'message' => 'Admin login successful!',
@@ -31,11 +30,19 @@ class LoginController extends Controller
                 ]);
             }
 
+            if ($user->isAuthor()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Author login successful!',
+                    'redirect' => '/author/dashboard'
+                ]);
+            }
+
             // Regular user
             return response()->json([
                 'success' => true,
                 'message' => 'Login successful!',
-                'redirect' => '/'
+                'redirect' => $request->input('redirect') ?: '/'
             ]);
         }
 

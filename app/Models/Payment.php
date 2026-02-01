@@ -18,6 +18,11 @@ class Payment extends Model
         'amount' => 'decimal:2',
     ];
 
+    public function getStatusAttribute()
+    {
+        return $this->payment_status;
+    }
+
 
     public function order()
     {

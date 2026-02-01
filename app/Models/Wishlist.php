@@ -13,7 +13,6 @@ class Wishlist extends Model
 
     protected $fillable = ['user_id', 'book_id'];
 
-    // ✅ Add timestamps if your table has them
     public $timestamps = true;
     protected $table = 'wishlists';
 

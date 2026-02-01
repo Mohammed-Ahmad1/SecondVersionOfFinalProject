@@ -1,16 +1,18 @@
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/user/css/navbar.css') }}">
+@endpush
+
 <!-- Header Section Start (navbar) -->
-<header id="header-stiscky" class="header-1">
+<header class="header-1">
     <div class="container-fluid">
-        <div class="mega-menu-wrapper">
-            <div class="header-main">
+        <div class="mega-menu-wrapper" style="padding: 5px 0;">
+            <div class="header-main d-flex justify-content-between align-items-center" style="gap: 40px;">
 
                 <!-- LOGO -->
                 <div class="logo">
-                    <a href="{{ route('user.home') }}" class="header-logo">
-                        {{-- <img src="{{ asset('user/assets/img/logo/logo.svg') }}" alt="logo-img"> --}}
-                    </a>
-                    <a href="{{ route('user.home') }}" class="header-logo-2 d-none">
-                        {{-- <img src="{{ asset('user/assets/img/logo/logo.svg') }}" alt="logo-img"> --}}
+                    <a href="{{ route('user.home') }}" class="header-logo d-flex align-items-center gap-2 text-decoration-none">
+                        <img src="{{ asset('uploads/books/main logo icon.jpg') }}" alt="Readify Icon" style="height: 55px; width: auto; border-radius: 8px;">
+                        <span class="readify-text">Readify</span>
                     </a>
                 </div>
 
@@ -28,7 +30,6 @@
                                     </a>
                                     <ul class="submenu">
                                         <li><a href="{{ route('user.shop') }}">Shop</a></li>
-                                        <li><a href="{{ route('user.wishlist') }}">Wishlist</a></li>
                                         <li><a href="{{ route('user.checkout') }}">Checkout</a></li>
                                     </ul>
                                 </li>
@@ -47,40 +48,6 @@
 
                                 <li><a href="{{ route('user.contact') }}">Contact</a></li>
 
-                                {{-- AUTH MENU --}}
-                                @guest
-                                    <li><a href="{{ route('login') }}">Login</a></li>
-                                @else
-                                    <li class="has-dropdown">
-                                        <a href="#">
-                                            {{ auth()->user()->name }}
-                                            <i class="fas fa-angle-down"></i>
-                                        </a>
-                                        <ul class="submenu">
-                                            <li>
-                                                <a href="{{ route('user.profile') }}" 
-                                                   class="{{ request()->routeIs('user.profile') ? 'active-item' : '' }}">
-                                                    <i></i>My Profile
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('user.orders') }}" 
-                                                   class="{{ request()->routeIs('user.orders') ? 'active-item' : '' }}">
-                                                    <i></i>My Orders
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <form method="POST" action="{{ route('logout') }}">
-                                                    @csrf
-                                                    <button type="submit"
-                                                        class="dropdown-logout-btn">
-                                                        <i></i>Logout
-                                                    </button>
-                                                </form>
-                                            </li>
-                                        </ul>
-                                    </li>
-                                @endguest
                             </ul>
                         </nav>
                     </div>
@@ -93,22 +60,41 @@
                         <i class="fa-regular fa-magnifying-glass"></i>
                     </a>
 
-                    {{-- WISHLIST ICON --}}
-                    <ul class="header-icon">
-                        <li>
-                            <a href="{{ route('user.wishlist') }}">
-                                <i class="fa-regular fa-heart"></i>
-                                @php
-                                    $wishlistCount = auth()->check() 
-                                        ? auth()->user()->wishlists()->count() 
-                                        : 0;
-                                @endphp
-                                @if($wishlistCount > 0)
-                                    <span class="number">{{ $wishlistCount }}</span>
-                                @endif
+                    {{-- AUTH/PROFILE MENU --}}
+                    @auth
+                        <div class="nav-user-dropdown-wrapper mx-3">
+                            <a href="#" class="nav-user-icon" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-regular fa-user"></i>
                             </a>
-                        </li>
-                    </ul>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userDropdown">
+                                <li class="px-3 py-2 border-bottom mb-2">
+                                    <span class="fw-bold fs-6">Hi, {{ auth()->user()->name }}</span>
+                                </li>
+                                <li><a class="dropdown-item py-2" href="{{ route('user.profile') }}"><i class="fa-regular fa-circle-user me-2"></i>My Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="{{ route('user.orders') }}"><i class="fa-regular fa-box me-2"></i>My Orders</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item py-2 text-danger"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    @else
+                        <div class="nav-user-dropdown-wrapper mx-3">
+                            <a href="{{ route('login') }}" class="nav-user-icon">
+                                <i class="fa-regular fa-user"></i>
+                            </a>
+                        </div>
+                    @endauth
+
+                    <div class="header-icon-wrapper mx-3">
+                        <a href="{{ route('user.wishlist') }}" class="nav-user-icon position-relative" id="wishlist-link">
+                            <i class="fa-regular fa-heart"></i>
+                            <livewire:user.wishlist-counter />
+                        </a>
+                    </div>
 
                     {{-- CART ICON & DROPDOWN --}}
                     <div class="menu-cart">
@@ -141,7 +127,7 @@
                                             <img 
                                                 src="{{ $item->book->cover_image 
                                                     ? asset('storage/' . $item->book->cover_image) 
-                                                    : asset('user/assets/img/book/placeholder.png') }}" 
+                                                    : asset('assets/user/images/book/placeholder.png') }}" 
                                                 alt="{{ $item->book->title }}">
                                             <div class="cart-product">
                                                 <div class="cart-ctx">
@@ -175,9 +161,7 @@
 
                         <a href="{{ route('user.shop-cart') }}" class="cart-icon">
                             <i class="fa-sharp fa-regular fa-bag-shopping"></i>
-                            @if($cartCount > 0)
-                                <span class="number">{{ $cartCount }}</span>
-                            @endif
+                            <livewire:user.cart-counter />
                         </a>
                     </div>
 
@@ -193,91 +177,3 @@
     </div>
 </header>
 
-{{-- INLINE CSS FOR NAVBAR --}}
-<style>
-    /* Remove hardcoded cart count from pseudo-element */
-    .header-1 .header-main .header-right .menu-cart .cart-icon::before {
-        display: none !important;
-    }
-
-    /* Style for dynamic cart count badge */
-    .header-1 .header-main .header-right .menu-cart .cart-icon .number {
-        position: absolute;
-        top: -7px;
-        right: -8px;
-        width: 20px;
-        line-height: 20px;
-        height: 20px;
-        border-radius: 50px;
-        background-color: var(--theme);
-        color: var(--white);
-        font-size: 12px;
-        text-align: center;
-        font-weight: 500;
-        display: inline-block;
-    }
-
-    /* Wishlist count badge */
-    .header-1 .header-main .header-right .header-icon li a .number {
-        position: absolute;
-        top: -9px;
-        right: -6px;
-        width: 18px;
-        height: 18px;
-        border-radius: 50px;
-        line-height: 18px;
-        text-align: center;
-        background-color: var(--theme);
-        color: var(--white);
-        font-size: 10px;
-        font-weight: 400;
-    }
-
-    /* Highlight current page in user dropdown */
-    .submenu li a.active-item {
-        background-color: #f8f9ff !important;
-        color: #4361ee !important;
-        font-weight: 500;
-        position: relative;
-        padding-left: 18px;
-    }
-    .submenu li a.active-item::before {
-        content: '';
-        position: absolute;
-        left: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background-color: #4361ee;
-    }
-    .submenu li a.active-item:hover {
-        background-color: #f0f3ff !important;
-        color: #3a56e0 !important;
-    }
-    
-    /* Improve logout button styling */
-    .dropdown-logout-btn {
-        background: none !important;
-        border: none !important;
-        padding: 10px 20px !important;
-        width: 100% !important;
-        text-align: left !important;
-        color: #e74c3c !important;
-        font-weight: 500 !important;
-        cursor: pointer !important;
-        display: flex !important;
-        align-items: center !important;
-        border-radius: 4px !important;
-        transition: all 0.2s ease !important;
-    }
-    .dropdown-logout-btn:hover {
-        background-color: #fff5f5 !important;
-        color: #c0392b !important;
-        transform: translateX(3px);
-    }
-    .dropdown-logout-btn i {
-        margin-right: 6px !important;
-    }
-</style>
